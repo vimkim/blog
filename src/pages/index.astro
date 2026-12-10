@@ -61,7 +61,7 @@ const latestYear = yearCounts[0]?.year;
           <a class="section-more" href="/posts/">전체 글 정렬·필터 &rarr;</a>
         </div>
         <ul class="post-list">
-          {recentPosts.map((post) => <PostCard post={post} />)}
+          {recentPosts.map((post) => <PostCard post={post} showThumbnail />)}
         </ul>
         <div class="home-more-bar">
           <span class="index-status">

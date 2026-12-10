@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 import urllib.parse
@@ -16,6 +17,11 @@ MIN_POST_COUNT = 44
 
 IMG_SRC_RE = re.compile(r'src=["\'](/images/posts/[^"\']+)["\']')
 SLUG_LINE_RE = re.compile(r'^slug:\s*(.+)$', re.MULTILINE)
+HERO_LINE_RE = re.compile(r'^heroImage:\s*(.+)$', re.MULTILINE)
+BODY_LOCAL_IMG_RE = re.compile(
+    r'!\[[^\]]*\]\((/images/posts/[^)\s]+)|<img\b[^>]*\bsrc=["\'](/images/posts/[^"\']+)["\']',
+    re.IGNORECASE,
+)
 
 
 def fail(msg: str) -> None:
@@ -90,12 +96,43 @@ def main() -> int:
 
     import json
 
+    public_dir = ROOT_DIR / "public"
     slugs: list[str] = []
     for md in sorted(BLOG_DIR.glob("*.md")):
-        m = SLUG_LINE_RE.search(md.read_text(encoding="utf-8"))
+        md_text = md.read_text(encoding="utf-8")
+        m = SLUG_LINE_RE.search(md_text)
         if not m:
             fail(f"Missing slug in {md}")
         slugs.append(json.loads(m.group(1)))
+
+        fm_match = re.match(r"^---\n(.*?)\n---\n(.*)$", md_text, re.S)
+        if not fm_match:
+            fail(f"Invalid frontmatter in {md}")
+        fm, body = fm_match.group(1), fm_match.group(2)
+
+        hero_m = HERO_LINE_RE.search(fm)
+        if hero_m:
+            hero_rel = json.loads(hero_m.group(1).strip()).lstrip("/")
+            hero_path = public_dir / hero_rel
+            if not hero_path.is_file():
+                fail(f"Missing heroImage asset for {md.name}: /{hero_rel}")
+            hero_hash = hashlib.sha256(hero_path.read_bytes()).hexdigest()
+            for g1, g2 in BODY_LOCAL_IMG_RE.findall(body):
+                img_rel = (g1 or g2).lstrip("/")
+                img_path = public_dir / img_rel
+                if img_path.is_file() and hashlib.sha256(img_path.read_bytes()).hexdigest() == hero_hash:
+                    fail(f"Duplicate heroImage matches body image in {md.name}: /{img_rel}")
+
+        non_empty = [l for l in body.splitlines() if l.strip()]
+        if non_empty:
+            if re.match(r"^#\s+", non_empty[0]):
+                fail(f"Duplicate leading H1 in {md.name}: {non_empty[0]}")
+            if (
+                re.match(r"^!\[[^\]]*\]\([^)]+\)\s*$", non_empty[0].strip())
+                and len(non_empty) > 1
+                and re.match(r"^#\s+", non_empty[1])
+            ):
+                fail(f"Duplicate leading H1 after cover image in {md.name}: {non_empty[1]}")
 
     og_paths = [DIST_DIR / "og" / "default.png"] + [
         DIST_DIR / "og" / f"{s}.png" for s in slugs

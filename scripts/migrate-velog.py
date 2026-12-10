@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import mimetypes
 import re
@@ -188,6 +189,27 @@ def download_image(url: str, dest_dir: Path, stem: str) -> tuple[str, int]:
     raise RuntimeError(f"Failed to download image {url}: {last_err}")
 
 
+def strip_leading_h1(body: str) -> str:
+    lines = body.splitlines()
+    non_empty = [(i, l) for i, l in enumerate(lines) if l.strip()]
+    if not non_empty:
+        return body
+
+    remove_idx: int | None = None
+    first_i, first_l = non_empty[0]
+    if re.match(r"^#\s+", first_l):
+        remove_idx = first_i
+    elif re.match(r"^!\[[^\]]*\]\([^)]+\)\s*$", first_l.strip()) and len(non_empty) > 1:
+        second_i, second_l = non_empty[1]
+        if re.match(r"^#\s+", second_l):
+            remove_idx = second_i
+
+    if remove_idx is None:
+        return body
+    del lines[remove_idx]
+    return "\n".join(lines).lstrip("\n")
+
+
 def parse_iso_dt(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -235,16 +257,21 @@ def main() -> int:
         series_name = post["series"]["name"].strip() if post.get("series") else None
 
         hero_image: str | None = None
+        hero_file: Path | None = None
+        hero_hash: str | None = None
         thumb = post.get("thumbnail")
         if thumb:
             if thumb.startswith("blob:"):
                 warnings.append(f"[{url_slug}] Skipped broken blob thumbnail: {thumb}")
             else:
                 fname, _ = download_image(thumb, img_dir, "cover")
+                hero_file = img_dir / fname
+                hero_hash = hashlib.sha256(hero_file.read_bytes()).hexdigest()
                 hero_image = f"{img_web_prefix}/{fname}"
                 total_images += 1
 
         img_counter = 0
+        body_image_hashes: set[str] = set()
 
         def localize_url(url: str) -> str | None:
             nonlocal img_counter, total_images
@@ -257,6 +284,8 @@ def main() -> int:
                 return url_cache[url]
             img_counter += 1
             fname, _ = download_image(url, img_dir, f"img-{img_counter:02d}")
+            local_file = img_dir / fname
+            body_image_hashes.add(hashlib.sha256(local_file.read_bytes()).hexdigest())
             local_url = f"{img_web_prefix}/{fname}"
             url_cache[url] = local_url
             total_images += 1
@@ -281,6 +310,12 @@ def main() -> int:
 
         body = IMG_MD_RE.sub(replace_md_img, body)
         body = IMG_HTML_RE.sub(replace_html_img, body)
+        body = strip_leading_h1(body)
+
+        if hero_file and hero_hash and hero_hash in body_image_hashes:
+            hero_file.unlink(missing_ok=True)
+            hero_image = None
+            total_images -= 1
 
         include_updated = False
         if updated_at:

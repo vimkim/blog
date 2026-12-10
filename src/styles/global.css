@@ -607,11 +607,70 @@ h4 {
   white-space: nowrap;
 }
 
+.post-item--has-thumb {
+  grid-template-columns: 6.75rem minmax(0, 1fr) 136px;
+  align-items: start;
+}
+
+.post-thumb {
+  display: block;
+  width: 136px;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.post-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.post-thumb:hover {
+  border-color: var(--line-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-thumb:hover img {
+    transform: scale(1.03);
+  }
+}
+
 @media (max-width: 640px) {
   .post-item {
     grid-template-columns: 1fr;
     gap: 0.28rem;
     padding: 1rem 0;
+  }
+
+  .post-item--has-thumb {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    grid-template-areas:
+      "date date"
+      "body thumb";
+    gap: 0.3rem 0.9rem;
+    align-items: start;
+  }
+
+  .post-item--has-thumb .post-date-gutter {
+    grid-area: date;
+  }
+
+  .post-item--has-thumb .post-item-body {
+    grid-area: body;
+  }
+
+  .post-item--has-thumb .post-thumb {
+    grid-area: thumb;
+    width: 88px;
+    aspect-ratio: 4 / 3;
+    align-self: start;
   }
 }
 
@@ -1083,17 +1142,22 @@ h4 {
 }
 
 .article-hero {
+  width: fit-content;
+  max-width: 100%;
   margin: 0 0 1.75rem;
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .article-hero img {
   display: block;
-  width: 100%;
-  max-height: 480px;
-  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 540px;
+  object-fit: contain;
 }
 
 /* Sticky Right TOC & Rail Panels */
@@ -1336,7 +1400,7 @@ h4 {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 1.5rem auto;
+  margin: 1.5rem 0;
   border-radius: var(--radius);
   border: 1px solid var(--line);
 }

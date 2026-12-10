@@ -131,3 +131,32 @@ export function getSeriesGroups(posts: BlogPost[]): SeriesGroup[] {
     })
     .sort((a, b) => b.latestDate.valueOf() - a.latestDate.valueOf());
 }
+
+export function getPostThumbnail(post: BlogPost): string | undefined {
+  if (post.data.heroImage) return post.data.heroImage;
+  if (!post.body) return undefined;
+
+  const stripped = post.body
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/```[\s\S]*?```/g, " ");
+
+  const candidates: Array<{ index: number; url: string }> = [];
+
+  for (const match of stripped.matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\)/g)) {
+    const url = match[1]?.trim();
+    if (url && !url.startsWith("blob:") && !url.startsWith("data:")) {
+      candidates.push({ index: match.index ?? 0, url });
+    }
+  }
+
+  for (const match of stripped.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+    const url = match[1]?.trim();
+    if (url && !url.startsWith("blob:") && !url.startsWith("data:")) {
+      candidates.push({ index: match.index ?? 0, url });
+    }
+  }
+
+  if (candidates.length === 0) return undefined;
+  candidates.sort((a, b) => a.index - b.index);
+  return candidates[0].url;
+}

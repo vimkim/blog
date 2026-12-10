@@ -2,6 +2,7 @@
 import {
   formatDate,
   formatIsoDate,
+  getPostThumbnail,
   getReadingTimeMinutes,
   slugifyKey,
   type BlogPost,
@@ -9,14 +10,16 @@ import {
 
 interface Props {
   post: BlogPost;
+  showThumbnail?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, showThumbnail = false } = Astro.props;
 const { title, description, slug, pubDate, tags, series } = post.data;
 const readingMinutes = getReadingTimeMinutes(post.body);
+const thumbnail = showThumbnail ? getPostThumbnail(post) : undefined;
 ---
 
-<li class="post-item">
+<li class:list={["post-item", thumbnail && "post-item--has-thumb"]}>
   <div class="post-date-gutter">
     <time datetime={formatIsoDate(pubDate)}>{formatDate(pubDate)}</time>
   </div>
@@ -58,4 +61,17 @@ const readingMinutes = getReadingTimeMinutes(post.body);
       }
     </div>
   </div>
+
+  {
+    thumbnail && (
+      <a
+        class="post-thumb"
+        href={`/posts/${encodeURIComponent(slug)}/`}
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <img src={thumbnail} alt="" loading="lazy" decoding="async" />
+      </a>
+    )
+  }
 </li>
