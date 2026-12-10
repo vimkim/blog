@@ -196,9 +196,10 @@ def main() -> int:
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_ROOT.mkdir(parents=True, exist_ok=True)
 
-    # Clear previously generated posts so re-runs stay clean and deterministic
+    # Clear previously generated Velog posts so re-runs stay clean while keeping non-Velog posts
     for existing in BLOG_DIR.glob("*.md"):
-        existing.unlink()
+        if "velogUrl:" in existing.read_text(encoding="utf-8"):
+            existing.unlink()
 
     posts = fetch_all_posts()
     print(f"Fetched {len(posts)} posts from Velog (@{USERNAME}).")

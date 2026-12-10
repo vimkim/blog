@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = ROOT_DIR / "dist"
 BLOG_DIR = ROOT_DIR / "src" / "data" / "blog"
-EXPECTED_POST_COUNT = 44
+MIN_POST_COUNT = 44
 
 IMG_SRC_RE = re.compile(r'src=["\'](/images/posts/[^"\']+)["\']')
 SLUG_LINE_RE = re.compile(r'^slug:\s*(.+)$', re.MULTILINE)
@@ -31,13 +31,18 @@ def main() -> int:
     if not posts_dir.is_dir():
         fail("dist/posts directory missing")
 
+    md_files = sorted(BLOG_DIR.glob("*.md"))
+    expected_post_count = len(md_files)
+    if expected_post_count < MIN_POST_COUNT:
+        fail(f"Expected at least {MIN_POST_COUNT} markdown files, found {expected_post_count}")
+
     post_dirs = [
         p
         for p in posts_dir.iterdir()
         if p.is_dir() and not p.name.isdigit()
     ]
-    if len(post_dirs) != EXPECTED_POST_COUNT:
-        fail(f"Expected {EXPECTED_POST_COUNT} post dirs in dist/posts/, found {len(post_dirs)}")
+    if len(post_dirs) != expected_post_count:
+        fail(f"Expected {expected_post_count} post dirs in dist/posts/, found {len(post_dirs)}")
 
     for pdir in post_dirs:
         html_file = pdir / "index.html"
@@ -66,8 +71,8 @@ def main() -> int:
         fail("dist/rss.xml missing")
     rss_root = ET.fromstring(rss_path.read_text(encoding="utf-8"))
     rss_items = rss_root.findall("./channel/item")
-    if len(rss_items) != EXPECTED_POST_COUNT:
-        fail(f"Expected {EXPECTED_POST_COUNT} RSS items, found {len(rss_items)}")
+    if len(rss_items) != expected_post_count:
+        fail(f"Expected {expected_post_count} RSS items, found {len(rss_items)}")
 
     sitemap_index = DIST_DIR / "sitemap-index.xml"
     sitemap_0 = DIST_DIR / "sitemap-0.xml"
