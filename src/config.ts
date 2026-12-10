@@ -13,9 +13,9 @@ export const SITE = {
 
 export const GISCUS = {
   repo: "vimkim/blog",
-  repoId: "",
+  repoId: "R_kgDONCtbqw",
   category: "Announcements",
-  categoryId: "",
+  categoryId: "DIC_kwDONCtbq84DNIHn",
   mapping: "pathname",
   lang: "ko",
 } as const;

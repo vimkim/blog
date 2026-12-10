@@ -37,3 +37,7 @@ check:
 # Re-fetch public Velog posts and images into src/data/blog/ and public/images/posts/.
 migrate:
     python3 scripts/migrate-velog.py
+
+# Trigger manual GitHub Pages deployment from origin/main.
+publish:
+    utils/publish.sh
