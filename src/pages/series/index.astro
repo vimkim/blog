@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, getPublishedPosts, getSeriesGroups } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const seriesList = getSeriesGroups(posts);
+---
+
+<BaseLayout title="Series" description="연재 시리즈 목록">
+  <div class="archive-header">
+    <h1>시리즈</h1>
+    <p>총 {seriesList.length}개의 시리즈</p>
+  </div>
+
+  <ul class="post-list">
+    {
+      seriesList.map((s) => (
+        <li class="post-item">
+          <div class="post-meta">
+            <span>{s.posts.length}편</span>
+            <span>&middot;</span>
+            <span>최근 업데이트 {formatDate(s.latestDate)}</span>
+          </div>
+          <h3 class="post-card-title">
+            <a href={`/series/${encodeURIComponent(s.slug)}/`}>{s.name}</a>
+          </h3>
+          <ol class="series-list" style="margin-top: 0.45rem;">
+            {s.posts.map((p) => (
+              <li>
+                <a href={`/posts/${encodeURIComponent(p.data.slug)}/`}>
+                  {p.data.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

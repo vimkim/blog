@@ -1,0 +1,51 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config";
+import { getPublishedPosts } from "../utils/posts";
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title="About" description="김대현(vimkim) 소개 및 링크">
+  <div class="archive-header">
+    <h1>About</h1>
+    <p>{SITE.author}</p>
+  </div>
+
+  <div class="prose">
+    <p>
+      안녕하세요, 시스템 및 데이터베이스 엔진 소프트웨어 엔지니어{" "}
+      <strong>김대현 (vimkim)</strong>입니다.
+    </p>
+    <p>
+      데이터베이스 스토리지/복구(CUBRID), C/C++, Rust, Linux 성능 분석 및 CLI/TUI 개발
+      환경에 대해 탐구하고 기록합니다. 기존에 Velog(<code>@dkvlg</code>)에 작성했던{" "}
+      {posts.length}편의 글을 이곳으로 이전해 운영하고 있습니다.
+    </p>
+
+    <h2>Links</h2>
+    <ul>
+      <li>
+        CV / Portfolio:{" "}
+        <a href={SITE.cvUrl} target="_blank" rel="noopener">
+          vimkim.dev
+        </a>
+      </li>
+      <li>
+        GitHub:{" "}
+        <a href={SITE.githubUrl} target="_blank" rel="noopener">
+          github.com/vimkim
+        </a>
+      </li>
+      <li>
+        LinkedIn:{" "}
+        <a href={SITE.linkedinUrl} target="_blank" rel="noopener">
+          linkedin.com/in/daehyun-kim-519419107
+        </a>
+      </li>
+      <li>
+        RSS Feed: <a href="/rss.xml">/rss.xml</a>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

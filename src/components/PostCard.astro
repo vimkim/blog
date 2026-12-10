@@ -1,0 +1,53 @@
+---
+import {
+  formatDate,
+  formatIsoDate,
+  getReadingTimeMinutes,
+  slugifyKey,
+  type BlogPost,
+} from "../utils/posts";
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { title, description, slug, pubDate, tags, series } = post.data;
+const readingMinutes = getReadingTimeMinutes(post.body);
+---
+
+<li class="post-item">
+  <div class="post-meta">
+    <time datetime={formatIsoDate(pubDate)}>{formatDate(pubDate)}</time>
+    <span>&middot;</span>
+    <span>{readingMinutes}분 읽기</span>
+    {
+      series && (
+        <>
+          <span>&middot;</span>
+          <a class="series-badge" href={`/series/${encodeURIComponent(slugifyKey(series))}/`}>
+            {series}
+          </a>
+        </>
+      )
+    }
+  </div>
+
+  <h3 class="post-card-title">
+    <a href={`/posts/${encodeURIComponent(slug)}/`}>{title}</a>
+  </h3>
+
+  {description && <p class="post-card-desc">{description}</p>}
+
+  {
+    tags.length > 0 && (
+      <div class="tag-list">
+        {tags.map((tag) => (
+          <a class="tag-pill" href={`/tags/${encodeURIComponent(slugifyKey(tag))}/`}>
+            #{tag}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</li>

@@ -1,0 +1,56 @@
+---
+import { GISCUS } from "../config";
+
+const isConfigured = Boolean(GISCUS.repoId && GISCUS.categoryId);
+const isDev = import.meta.env.DEV;
+---
+
+{
+  isConfigured ? (
+    <section class="comments-section" aria-label="Comments">
+      <div id="giscus-container" />
+      <script
+        is:inline
+        define:vars={{
+          repo: GISCUS.repo,
+          repoId: GISCUS.repoId,
+          category: GISCUS.category,
+          categoryId: GISCUS.categoryId,
+          mapping: GISCUS.mapping,
+          lang: GISCUS.lang,
+        }}
+      >
+        (function () {
+          var container = document.getElementById("giscus-container");
+          if (!container) return;
+          var isDark = document.documentElement.dataset.theme === "dark";
+          var script = document.createElement("script");
+          script.src = "https://giscus.app/client.js";
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.setAttribute("data-repo", repo);
+          script.setAttribute("data-repo-id", repoId);
+          script.setAttribute("data-category", category);
+          script.setAttribute("data-category-id", categoryId);
+          script.setAttribute("data-mapping", mapping);
+          script.setAttribute("data-strict", "0");
+          script.setAttribute("data-reactions-enabled", "1");
+          script.setAttribute("data-emit-metadata", "0");
+          script.setAttribute("data-input-position", "top");
+          script.setAttribute("data-theme", isDark ? "dark_dimmed" : "light");
+          script.setAttribute("data-lang", lang);
+          container.appendChild(script);
+        })();
+      </script>
+    </section>
+  ) : (
+    isDev && (
+      <section class="comments-section" aria-label="Comments setup note">
+        <p style="font-size: 0.86rem; color: var(--muted); margin: 0;">
+          댓글(Giscus): GitHub Discussions 활성화 후 <code>src/config.ts</code>에{" "}
+          <code>repoId</code>와 <code>categoryId</code>를 입력하면 표시됩니다.
+        </p>
+      </section>
+    )
+  )
+}

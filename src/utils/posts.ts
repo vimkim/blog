@@ -1,0 +1,103 @@
+import { getCollection, type CollectionEntry } from "astro:content";
+
+export type BlogPost = CollectionEntry<"blog">;
+
+export async function getPublishedPosts(): Promise<BlogPost[]> {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  return posts.sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+}
+
+export function formatDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}.${month}.${day}`;
+}
+
+export function formatIsoDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export function getReadingTimeMinutes(body: string | undefined): number {
+  if (!body) return 1;
+  const plain = body
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`]*`/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]+>/g, " ");
+
+  const hangulChars = (plain.match(/[\uAC00-\uD7A3]/g) ?? []).length;
+  const nonHangulWords = plain
+    .replace(/[\uAC00-\uD7A3]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+  const minutes = hangulChars / 500 + nonHangulWords / 200;
+  return Math.max(1, Math.ceil(minutes));
+}
+
+export interface TagCount {
+  tag: string;
+  slug: string;
+  count: number;
+}
+
+export function slugifyKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[/?#%]+/g, "-");
+}
+
+export function getTagCounts(posts: BlogPost[]): TagCount[] {
+  const map = new Map<string, { tag: string; count: number }>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = slugifyKey(tag);
+      const existing = map.get(slug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(slug, { tag, count: 1 });
+      }
+    }
+  }
+  return Array.from(map.entries())
+    .map(([slug, { tag, count }]) => ({ tag, slug, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "ko"));
+}
+
+export interface SeriesGroup {
+  name: string;
+  slug: string;
+  posts: BlogPost[];
+  latestDate: Date;
+}
+
+export function getSeriesGroups(posts: BlogPost[]): SeriesGroup[] {
+  const map = new Map<string, BlogPost[]>();
+  for (const post of posts) {
+    if (!post.data.series) continue;
+    const list = map.get(post.data.series) ?? [];
+    list.push(post);
+    map.set(post.data.series, list);
+  }
+  return Array.from(map.entries())
+    .map(([name, groupPosts]) => {
+      const chronological = [...groupPosts].sort(
+        (a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
+      );
+      return {
+        name,
+        slug: slugifyKey(name),
+        posts: chronological,
+        latestDate: chronological[chronological.length - 1].data.pubDate,
+      };
+    })
+    .sort((a, b) => b.latestDate.valueOf() - a.latestDate.valueOf());
+}

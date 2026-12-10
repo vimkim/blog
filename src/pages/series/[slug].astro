@@ -1,0 +1,39 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import {
+  getPublishedPosts,
+  getSeriesGroups,
+  type SeriesGroup,
+} from "../../utils/posts";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts();
+  const seriesGroups = getSeriesGroups(posts);
+  return seriesGroups.map((series) => ({
+    params: { slug: series.slug },
+    props: { series },
+  }));
+};
+
+interface Props {
+  series: SeriesGroup;
+}
+
+const { series } = Astro.props;
+---
+
+<BaseLayout title={series.name} description={`시리즈: ${series.name}`}>
+  <div class="archive-header">
+    <h1>{series.name}</h1>
+    <p>
+      총 {series.posts.length}편 (작성순) &middot;{" "}
+      <a href="/series/">전체 시리즈 보기</a>
+    </p>
+  </div>
+
+  <ul class="post-list">
+    {series.posts.map((post) => <PostCard post={post} />)}
+  </ul>
+</BaseLayout>

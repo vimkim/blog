@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPublishedPosts, getTagCounts } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout title="Tags" description="태그별 글 모음">
+  <div class="archive-header">
+    <h1>태그</h1>
+    <p>총 {tags.length}개의 태그</p>
+  </div>
+
+  <div class="tag-list" style="gap: 0.6rem;">
+    {
+      tags.map((t) => (
+        <a
+          class="btn-chip"
+          href={`/tags/${encodeURIComponent(t.slug)}/`}
+        >
+          <span>#{t.tag}</span>
+          <span style="color: var(--muted);">({t.count})</span>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>

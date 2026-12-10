@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Search" description="블로그 전체 글 검색">
+  <div class="archive-header">
+    <h1>검색</h1>
+    <p>제목, 본문, 날짜를 기반으로 전체 글을 검색합니다.</p>
+  </div>
+
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <div id="search"></div>
+
+  <script is:inline>
+    (function () {
+      var container = document.getElementById("search");
+      if (!container) return;
+
+      var script = document.createElement("script");
+      script.src = "/pagefind/pagefind-ui.js";
+      script.onload = function () {
+        if (typeof window.PagefindUI !== "function") return;
+        new window.PagefindUI({
+          element: "#search",
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "검색어를 입력하세요...",
+            zero_results: "\"[SEARCH_TERM]\"에 대한 검색 결과가 없습니다.",
+            many_results: "\"[SEARCH_TERM]\" 검색 결과 [COUNT]건",
+            one_result: "\"[SEARCH_TERM]\" 검색 결과 1건",
+            searching: "검색 중...",
+          },
+        });
+      };
+      script.onerror = function () {
+        container.innerHTML =
+          '<p style="color: var(--muted); font-size: 0.94rem;">검색 인덱스는 프로덕션 빌드(<code>just build</code> / <code>npm run build</code>) 후에 생성됩니다. 개발 서버에서는 빌드 후 <code>just serve</code>로 확인해 주세요.</p>';
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</BaseLayout>

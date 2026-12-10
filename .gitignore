@@ -1,2 +1,6 @@
-book
-theme
+node_modules/
+dist/
+.astro/
+.env*
+!.env.example
+.DS_Store
