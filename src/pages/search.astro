@@ -3,13 +3,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="Search" description="블로그 전체 글 검색">
-  <div class="archive-header">
-    <h1>검색</h1>
-    <p>제목, 본문, 날짜를 기반으로 전체 글을 검색합니다.</p>
-  </div>
+  <div class="narrow-shell">
+    <div class="archive-header">
+      <h1>검색</h1>
+      <p>
+        제목과 본문 전체를 검색합니다. 날짜&middot;제목&middot;태그 기준으로 정렬해 훑어보려면{" "}
+        <a href="/posts/">전체 글 인덱스</a>를 이용하세요.
+      </p>
+    </div>
 
-  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-  <div id="search"></div>
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+    <div id="search"></div>
+  </div>
 
   <script is:inline>
     (function () {

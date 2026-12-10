@@ -29,7 +29,10 @@ const { series } = Astro.props;
     <h1>{series.name}</h1>
     <p>
       총 {series.posts.length}편 (작성순) &middot;{" "}
-      <a href="/series/">전체 시리즈 보기</a>
+      <a href="/series/">전체 시리즈 보기</a> &middot;{" "}
+      <a href={`/posts/?series=${encodeURIComponent(series.slug)}`}>
+        전체 인덱스에서 보기 &rarr;
+      </a>
     </p>
   </div>
 

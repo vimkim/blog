@@ -3,23 +3,38 @@ import type { MarkdownHeading } from "astro";
 
 interface Props {
   headings: MarkdownHeading[];
+  variant?: "inline" | "rail";
 }
 
-const { headings } = Astro.props;
+const { headings, variant = "inline" } = Astro.props;
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 {
-  tocHeadings.length > 0 && (
-    <details class="toc-box" open>
-      <summary>목차 ({tocHeadings.length})</summary>
-      <ul class="toc-list">
-        {tocHeadings.map((h) => (
-          <li class={`depth-${h.depth}`}>
-            <a href={`#${h.slug}`}>{h.text}</a>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
+  tocHeadings.length > 0 &&
+    (variant === "rail" ? (
+      <nav class="toc-rail" aria-label="목차">
+        <div class="toc-rail-title">목차</div>
+        <ul class="toc-rail-list">
+          {tocHeadings.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ) : (
+      <details class="toc-box">
+        <summary>목차 ({tocHeadings.length})</summary>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))
 }

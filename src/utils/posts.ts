@@ -20,8 +20,11 @@ export function formatIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function getReadingTimeMinutes(body: string | undefined): number {
-  if (!body) return 1;
+function countTextUnits(body: string | undefined): {
+  hangulChars: number;
+  nonHangulWords: number;
+} {
+  if (!body) return { hangulChars: 0, nonHangulWords: 0 };
   const plain = body
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`[^`]*`/g, " ")
@@ -36,8 +39,35 @@ export function getReadingTimeMinutes(body: string | undefined): number {
     .split(/\s+/)
     .filter(Boolean).length;
 
+  return { hangulChars, nonHangulWords };
+}
+
+export function getPostContentLength(body: string | undefined): number {
+  const { hangulChars, nonHangulWords } = countTextUnits(body);
+  return hangulChars + nonHangulWords * 4;
+}
+
+export function getReadingTimeMinutes(body: string | undefined): number {
+  const { hangulChars, nonHangulWords } = countTextUnits(body);
+  if (hangulChars === 0 && nonHangulWords === 0) return 1;
   const minutes = hangulChars / 500 + nonHangulWords / 200;
   return Math.max(1, Math.ceil(minutes));
+}
+
+export interface YearCount {
+  year: number;
+  count: number;
+}
+
+export function getYearCounts(posts: BlogPost[]): YearCount[] {
+  const map = new Map<number, number>();
+  for (const post of posts) {
+    const year = post.data.pubDate.getFullYear();
+    map.set(year, (map.get(year) ?? 0) + 1);
+  }
+  return Array.from(map.entries())
+    .map(([year, count]) => ({ year, count }))
+    .sort((a, b) => b.year - a.year);
 }
 
 export interface TagCount {

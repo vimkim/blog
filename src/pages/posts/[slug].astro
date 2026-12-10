@@ -52,6 +52,8 @@ const seriesGroup = series
   ? getSeriesGroups(allPosts).find((s) => s.name === series) ?? null
   : null;
 const ogImage = `/og/${encodeURIComponent(slug)}.png`;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasRail = tocHeadings.length > 0 || Boolean(seriesGroup);
 ---
 
 <BaseLayout
@@ -62,137 +64,177 @@ const ogImage = `/og/${encodeURIComponent(slug)}.png`;
   publishedTime={pubDate.toISOString()}
   modifiedTime={updatedDate?.toISOString()}
 >
-  <article data-pagefind-body>
-    <header class="article-header">
-      <div class="post-meta">
-        <time datetime={formatIsoDate(pubDate)} data-pagefind-meta="date">
-          {formatDate(pubDate)}
-        </time>
-        {
-          updatedDate && (
-            <>
-              <span>&middot;</span>
-              <span>수정 {formatDate(updatedDate)}</span>
-            </>
-          )
-        }
-        <span>&middot;</span>
-        <span>{readingMinutes}분 읽기</span>
-        {
-          seriesGroup && (
-            <>
-              <span>&middot;</span>
-              <a
-                class="series-badge"
-                href={`/series/${encodeURIComponent(seriesGroup.slug)}/`}
-              >
-                {seriesGroup.name}
-              </a>
-            </>
-          )
-        }
-      </div>
-
-      <h1 class="article-title" data-pagefind-meta="title">
-        {title}
-      </h1>
-
-      {
-        tags.length > 0 && (
-          <div class="tag-list">
-            {tags.map((tag) => (
-              <a
-                class="tag-pill"
-                href={`/tags/${encodeURIComponent(slugifyKey(tag))}/`}
-              >
-                #{tag}
-              </a>
-            ))}
+  <div class={hasRail ? "article-layout" : "article-layout article-layout--single"}>
+    <div class="article-main">
+      <article data-pagefind-body>
+        <header class="article-header">
+          <div class="post-meta">
+            <time datetime={formatIsoDate(pubDate)} data-pagefind-meta="date">
+              {formatDate(pubDate)}
+            </time>
+            {
+              updatedDate && (
+                <span>수정 {formatDate(updatedDate)}</span>
+              )
+            }
+            <span>{readingMinutes}분 읽기</span>
+            {
+              seriesGroup && (
+                <a
+                  class="series-badge"
+                  href={`/series/${encodeURIComponent(seriesGroup.slug)}/`}
+                >
+                  {seriesGroup.name}
+                </a>
+              )
+            }
           </div>
-        )
-      }
-    </header>
 
-    {
-      heroImage && (
-        <figure class="article-hero">
-          <img src={heroImage} alt={title} loading="eager" decoding="async" />
-        </figure>
-      )
-    }
+          <h1 class="article-title" data-pagefind-meta="title">
+            {title}
+          </h1>
 
-    {
-      seriesGroup && (
-        <aside class="series-box" aria-label="Series navigation">
-          <div class="series-box-title">
-            시리즈:{" "}
-            <a href={`/series/${encodeURIComponent(seriesGroup.slug)}/`}>
-              {seriesGroup.name}
-            </a>{" "}
-            ({seriesGroup.posts.length}편)
-          </div>
-          <ol class="series-list">
-            {seriesGroup.posts.map((sp) => (
-              <li class={sp.data.slug === slug ? "is-current" : undefined}>
-                {sp.data.slug === slug ? (
-                  <span>{sp.data.title} (현재 글)</span>
-                ) : (
-                  <a href={`/posts/${encodeURIComponent(sp.data.slug)}/`}>
-                    {sp.data.title}
+          {
+            tags.length > 0 && (
+              <div class="tag-list">
+                {tags.map((tag) => (
+                  <a
+                    class="tag-pill"
+                    href={`/tags/${encodeURIComponent(slugifyKey(tag))}/`}
+                  >
+                    #{tag}
                   </a>
-                )}
-              </li>
-            ))}
-          </ol>
+                ))}
+              </div>
+            )
+          }
+        </header>
+
+        {
+          heroImage && (
+            <figure class="article-hero">
+              <img src={heroImage} alt={title} loading="eager" decoding="async" />
+            </figure>
+          )
+        }
+
+        {
+          hasRail && (
+            <div class="article-inline-nav">
+              {seriesGroup && (
+                <aside class="series-box" aria-label="Series navigation">
+                  <div class="series-box-title">
+                    시리즈:{" "}
+                    <a href={`/series/${encodeURIComponent(seriesGroup.slug)}/`}>
+                      {seriesGroup.name}
+                    </a>{" "}
+                    ({seriesGroup.posts.length}편)
+                  </div>
+                  <ol class="series-list">
+                    {seriesGroup.posts.map((sp) => (
+                      <li class={sp.data.slug === slug ? "is-current" : undefined}>
+                        {sp.data.slug === slug ? (
+                          <span>{sp.data.title} (현재 글)</span>
+                        ) : (
+                          <a href={`/posts/${encodeURIComponent(sp.data.slug)}/`}>
+                            {sp.data.title}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </aside>
+              )}
+
+              <TableOfContents headings={headings} variant="inline" />
+            </div>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          velogUrl && (
+            <div class="velog-origin">
+              이 글은 과거 Velog(<a href={velogUrl} target="_blank" rel="noopener">{velogUrl}</a>)에서 이전되었습니다.
+            </div>
+          )
+        }
+      </article>
+
+      <nav class="post-nav" aria-label="Post navigation">
+        <div>
+          {
+            newerPost && (
+              <a
+                class="post-nav-link"
+                href={`/posts/${encodeURIComponent(newerPost.data.slug)}/`}
+              >
+                <span class="post-nav-label">&larr; 다음 글</span>
+                <span class="post-nav-title">{newerPost.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+        <div>
+          {
+            olderPost && (
+              <a
+                class="post-nav-link"
+                href={`/posts/${encodeURIComponent(olderPost.data.slug)}/`}
+              >
+                <span class="post-nav-label">이전 글 &rarr;</span>
+                <span class="post-nav-title">{olderPost.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+      </nav>
+
+      <Comments />
+    </div>
+
+    {
+      hasRail && (
+        <aside class="article-rail" aria-label="글 보조 탐색">
+          <TableOfContents headings={headings} variant="rail" />
+
+          {
+            seriesGroup && (
+              <div class:list={[tocHeadings.length > 0 && "rail-panel"]}>
+                <div class="rail-panel-title">
+                  시리즈:{" "}
+                  <a href={`/series/${encodeURIComponent(seriesGroup.slug)}/`}>
+                    {seriesGroup.name}
+                  </a>
+                </div>
+                <ol class="rail-series-list">
+                  {seriesGroup.posts.map((sp) => (
+                    <li class={sp.data.slug === slug ? "is-current" : undefined}>
+                      {sp.data.slug === slug ? (
+                        <span>{sp.data.title}</span>
+                      ) : (
+                        <a href={`/posts/${encodeURIComponent(sp.data.slug)}/`}>
+                          {sp.data.title}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          <div class="rail-actions">
+            <a href="#top">&uarr; 맨 위로</a>
+            <a href="/posts/">&larr; 전체 글 인덱스</a>
+          </div>
         </aside>
       )
     }
-
-    <TableOfContents headings={headings} />
-
-    <div class="prose">
-      <Content />
-    </div>
-
-    {
-      velogUrl && (
-        <div class="velog-origin">
-          이 글은 과거 Velog(<a href={velogUrl} target="_blank" rel="noopener">{velogUrl}</a>)에서 이전되었습니다.
-        </div>
-      )
-    }
-  </article>
-
-  <nav class="post-nav" aria-label="Post navigation">
-    <div>
-      {
-        newerPost && (
-          <a
-            class="post-nav-link"
-            href={`/posts/${encodeURIComponent(newerPost.data.slug)}/`}
-          >
-            <span class="post-nav-label">&larr; 다음 글</span>
-            <span class="post-nav-title">{newerPost.data.title}</span>
-          </a>
-        )
-      }
-    </div>
-    <div>
-      {
-        olderPost && (
-          <a
-            class="post-nav-link"
-            href={`/posts/${encodeURIComponent(olderPost.data.slug)}/`}
-          >
-            <span class="post-nav-label">이전 글 &rarr;</span>
-            <span class="post-nav-title">{olderPost.data.title}</span>
-          </a>
-        )
-      }
-    </div>
-  </nav>
-
-  <Comments />
+  </div>
 
   <script is:inline>
     (function () {
@@ -220,6 +262,70 @@ const ogImage = `/og/${encodeURIComponent(slug)}.png`;
         });
         wrapper.appendChild(btn);
       });
+
+      var railLinks = Array.prototype.slice.call(
+        document.querySelectorAll(".toc-rail-list a[data-toc-link]")
+      );
+      if (railLinks.length === 0) return;
+
+      var linkBySlug = new Map();
+      var targets = [];
+      railLinks.forEach(function (link) {
+        var slug = link.getAttribute("data-toc-link");
+        if (!slug) return;
+        linkBySlug.set(slug, link);
+        var target = document.getElementById(slug);
+        if (target) targets.push(target);
+      });
+      if (targets.length === 0) return;
+
+      var railEl = document.querySelector(".article-rail");
+      var activeSlug = "";
+
+      function setActive(slug) {
+        if (!slug || slug === activeSlug) return;
+        activeSlug = slug;
+        railLinks.forEach(function (link) {
+          var isMatch = link.getAttribute("data-toc-link") === slug;
+          link.classList.toggle("is-active", isMatch);
+        });
+        var activeLink = linkBySlug.get(slug);
+        if (activeLink && railEl && railEl.scrollHeight > railEl.clientHeight) {
+          var linkTop = activeLink.offsetTop;
+          var linkBottom = linkTop + activeLink.offsetHeight;
+          if (linkTop < railEl.scrollTop + 24) {
+            railEl.scrollTop = Math.max(0, linkTop - 24);
+          } else if (linkBottom > railEl.scrollTop + railEl.clientHeight - 24) {
+            railEl.scrollTop = linkBottom - railEl.clientHeight + 24;
+          }
+        }
+      }
+
+      function updateFromScroll() {
+        var threshold = 110;
+        var current = targets[0].id;
+        for (var i = 0; i < targets.length; i++) {
+          if (targets[i].getBoundingClientRect().top <= threshold) {
+            current = targets[i].id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+      }
+
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          ticking = false;
+          updateFromScroll();
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      updateFromScroll();
     })();
   </script>
 </BaseLayout>

@@ -12,18 +12,18 @@ const seriesList = getSeriesGroups(posts);
     <p>총 {seriesList.length}개의 시리즈</p>
   </div>
 
-  <ul class="post-list">
+  <ul class="series-grid">
     {
       seriesList.map((s) => (
-        <li class="post-item">
-          <div class="post-meta">
+        <li class="series-card">
+          <div class="series-card-meta">
             <span>{s.posts.length}편</span>
             <span>&middot;</span>
             <span>최근 업데이트 {formatDate(s.latestDate)}</span>
           </div>
-          <h3 class="post-card-title">
+          <h2 class="series-card-title">
             <a href={`/series/${encodeURIComponent(s.slug)}/`}>{s.name}</a>
-          </h3>
+          </h2>
           <ol class="series-list" style="margin-top: 0.45rem;">
             {s.posts.map((p) => (
               <li>

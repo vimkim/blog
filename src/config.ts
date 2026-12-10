@@ -7,7 +7,6 @@ export const SITE = {
   cvUrl: "https://vimkim.dev",
   githubUrl: "https://github.com/vimkim",
   linkedinUrl: "https://www.linkedin.com/in/daehyun-kim-519419107/",
-  postsPerPage: 12,
   recentPostsCount: 10,
 } as const;
 

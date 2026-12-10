@@ -29,13 +29,15 @@ interface Props {
 }
 
 const { tagLabel, posts } = Astro.props;
+const tagSlug = slugifyKey(tagLabel);
 ---
 
 <BaseLayout title={`#${tagLabel}`} description={`#${tagLabel} 태그 글 목록`}>
   <div class="archive-header">
     <h1>#{tagLabel}</h1>
     <p>
-      {posts.length}개의 글 &middot; <a href="/tags/">전체 태그 보기</a>
+      {posts.length}개의 글 &middot; <a href="/tags/">전체 태그 보기</a> &middot;{" "}
+      <a href={`/posts/?tag=${encodeURIComponent(tagSlug)}`}>전체 인덱스에서 정렬/필터 &rarr;</a>
     </p>
   </div>
 

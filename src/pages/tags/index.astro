@@ -9,20 +9,130 @@ const tags = getTagCounts(posts);
 <BaseLayout title="Tags" description="태그별 글 모음">
   <div class="archive-header">
     <h1>태그</h1>
-    <p>총 {tags.length}개의 태그</p>
+    <p id="tags-status">총 {tags.length}개의 태그</p>
   </div>
 
-  <div class="tag-list" style="gap: 0.6rem;">
+  <div class="tags-toolbar">
+    <div class="filter-search-wrap" style="max-width: 340px;">
+      <input
+        id="tag-filter-q"
+        class="filter-input"
+        type="search"
+        placeholder="태그 이름 필터..."
+        aria-label="태그 이름 필터"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="view-toggle" role="group" aria-label="태그 정렬 기준">
+      <button
+        type="button"
+        class="view-toggle-btn"
+        data-tag-sort="count"
+        aria-pressed="true"
+      >
+        글 많은순
+      </button>
+      <button
+        type="button"
+        class="view-toggle-btn"
+        data-tag-sort="alpha"
+        aria-pressed="false"
+      >
+        가나다순
+      </button>
+    </div>
+  </div>
+
+  <div id="tags-directory" class="tags-directory">
     {
       tags.map((t) => (
         <a
-          class="btn-chip"
+          class="btn-chip tag-dir-item"
           href={`/tags/${encodeURIComponent(t.slug)}/`}
+          data-tag-name={t.tag.toLowerCase()}
+          data-tag-label={t.tag}
+          data-tag-count={String(t.count)}
         >
           <span>#{t.tag}</span>
-          <span style="color: var(--muted);">({t.count})</span>
+          <span class="year-archive-count">({t.count})</span>
         </a>
       ))
     }
   </div>
+
+  <script is:inline>
+    (function () {
+      var container = document.getElementById("tags-directory");
+      var qInput = document.getElementById("tag-filter-q");
+      var statusEl = document.getElementById("tags-status");
+      var sortBtns = Array.prototype.slice.call(
+        document.querySelectorAll("[data-tag-sort]")
+      );
+      if (!container || !qInput) return;
+
+      var items = Array.prototype.slice.call(container.children);
+      var total = items.length;
+      var sortMode = "count";
+      var collator = new Intl.Collator("ko", {
+        numeric: true,
+        sensitivity: "base",
+      });
+
+      function render() {
+        var q = qInput.value.trim().toLowerCase();
+        var sorted = items.slice().sort(function (a, b) {
+          if (sortMode === "alpha") {
+            return collator.compare(
+              a.getAttribute("data-tag-label") || "",
+              b.getAttribute("data-tag-label") || ""
+            );
+          }
+          var diff =
+            (Number(b.getAttribute("data-tag-count")) || 0) -
+            (Number(a.getAttribute("data-tag-count")) || 0);
+          if (diff !== 0) return diff;
+          return collator.compare(
+            a.getAttribute("data-tag-label") || "",
+            b.getAttribute("data-tag-label") || ""
+          );
+        });
+
+        var frag = document.createDocumentFragment();
+        var visible = 0;
+        sorted.forEach(function (el) {
+          var name = el.getAttribute("data-tag-name") || "";
+          var match = !q || name.indexOf(q) !== -1;
+          el.hidden = !match;
+          if (match) visible += 1;
+          frag.appendChild(el);
+        });
+        container.appendChild(frag);
+
+        sortBtns.forEach(function (btn) {
+          btn.setAttribute(
+            "aria-pressed",
+            btn.getAttribute("data-tag-sort") === sortMode ? "true" : "false"
+          );
+        });
+
+        if (statusEl) {
+          statusEl.textContent = q
+            ? "표시 " + visible + " / " + total + "개의 태그"
+            : "총 " + total + "개의 태그";
+        }
+      }
+
+      qInput.addEventListener("input", render);
+      sortBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var next = btn.getAttribute("data-tag-sort");
+          if (next === "count" || next === "alpha") {
+            sortMode = next;
+            render();
+          }
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

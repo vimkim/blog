@@ -17,37 +17,45 @@ const readingMinutes = getReadingTimeMinutes(post.body);
 ---
 
 <li class="post-item">
-  <div class="post-meta">
+  <div class="post-date-gutter">
     <time datetime={formatIsoDate(pubDate)}>{formatDate(pubDate)}</time>
-    <span>&middot;</span>
-    <span>{readingMinutes}분 읽기</span>
-    {
-      series && (
-        <>
-          <span>&middot;</span>
-          <a class="series-badge" href={`/series/${encodeURIComponent(slugifyKey(series))}/`}>
-            {series}
-          </a>
-        </>
-      )
-    }
   </div>
 
-  <h3 class="post-card-title">
-    <a href={`/posts/${encodeURIComponent(slug)}/`}>{title}</a>
-  </h3>
-
-  {description && <p class="post-card-desc">{description}</p>}
-
-  {
-    tags.length > 0 && (
-      <div class="tag-list">
-        {tags.map((tag) => (
-          <a class="tag-pill" href={`/tags/${encodeURIComponent(slugifyKey(tag))}/`}>
-            #{tag}
+  <div class="post-item-body">
+    <div class="post-title-row">
+      <h3 class="post-card-title">
+        <a href={`/posts/${encodeURIComponent(slug)}/`}>{title}</a>
+      </h3>
+      {
+        series && (
+          <a
+            class="series-badge"
+            href={`/series/${encodeURIComponent(slugifyKey(series))}/`}
+          >
+            {series}
           </a>
-        ))}
-      </div>
-    )
-  }
+        )
+      }
+    </div>
+
+    {description && <p class="post-card-desc">{description}</p>}
+
+    <div class="post-item-foot">
+      <span class="post-reading-meta">{readingMinutes}분 읽기</span>
+      {
+        tags.length > 0 && (
+          <div class="tag-list">
+            {tags.map((tag) => (
+              <a
+                class="tag-pill"
+                href={`/tags/${encodeURIComponent(slugifyKey(tag))}/`}
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
 </li>
