@@ -73,9 +73,11 @@ const navItems = [
     />
 
     <script is:inline>
-      if (localStorage.getItem("theme") === "dark") {
-        document.documentElement.dataset.theme = "dark";
-      }
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
     </script>
   </head>
   <body>
@@ -191,10 +193,10 @@ const navItems = [
           var nextDark = document.documentElement.dataset.theme !== "dark";
           if (nextDark) {
             document.documentElement.dataset.theme = "dark";
-            localStorage.setItem("theme", "dark");
+            try { localStorage.setItem("theme", "dark"); } catch (e) {}
           } else {
             delete document.documentElement.dataset.theme;
-            localStorage.setItem("theme", "light");
+            try { localStorage.setItem("theme", "light"); } catch (e) {}
           }
           applyUI(nextDark);
           syncGiscus(nextDark);

@@ -31,19 +31,20 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b0f17;
-  --surface: #121926;
-  --surface-hover: #192336;
-  --ink: #f1f5f9;
-  --body: #cbd5e1;
-  --muted: #8b9bb4;
-  --line: #1f2a3d;
-  --line-strong: #32435f;
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-soft: rgba(96, 165, 250, 0.12);
-  --accent-border: rgba(96, 165, 250, 0.34);
-  --accent-ink: #09111d;
+  /* Atom One Dark */
+  --bg: #282c34;
+  --surface: #21252b;
+  --surface-hover: #2c313a;
+  --ink: #d7dae0;
+  --body: #abb2bf;
+  --muted: #8e95a3;
+  --line: #3e4451;
+  --line-strong: #4b5263;
+  --accent: #61afef;
+  --accent-hover: #8cc5f4;
+  --accent-soft: rgba(97, 175, 239, 0.12);
+  --accent-border: rgba(97, 175, 239, 0.34);
+  --accent-ink: #21252b;
   color-scheme: dark;
 }
 
@@ -1464,8 +1465,8 @@ h4 {
 }
 
 :root[data-theme="dark"] .prose pre.astro-code {
-  background-color: var(--shiki-dark-bg, #0d1117) !important;
-  color: var(--shiki-dark, #e6edf3) !important;
+  background-color: var(--surface) !important;
+  color: var(--shiki-dark, var(--body)) !important;
 }
 
 :root[data-theme="dark"] .prose pre.astro-code span {
