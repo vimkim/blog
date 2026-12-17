@@ -1,0 +1,131 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config";
+import { localePath, otherLocale, rssPath, UI_TEXT, type Locale } from "../i18n";
+import { getPublishedPosts } from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI_TEXT[locale].about;
+const other = otherLocale(locale);
+
+const koPosts = await getPublishedPosts("ko");
+const enPosts = await getPublishedPosts("en");
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.pageTitle}
+  description={ui.pageDescription}
+  alternatePath={localePath(other, "/about/")}
+>
+  <div class="narrow-shell">
+    <div class="archive-header">
+      <h1>About</h1>
+      <p>{SITE.author}</p>
+    </div>
+
+    <div class="prose">
+      {
+        locale === "en" ? (
+          <>
+            <p>
+              Hi, I&apos;m <strong>Daehyun Kim (vimkim)</strong>, a Systems &amp;
+              Database Software Engineer.
+            </p>
+            <p>
+              I work on database storage and recovery internals (CUBRID), C/C++,
+              Rust, Linux performance &amp; time-travel debugging, and terminal
+              developer tooling. This English edition hosts curated transcreations
+              of technical deep dives originally written in Korean
+              ({enPosts.length > 0
+                ? `${enPosts.length} English posts available; ${koPosts.length} total in the `
+                : `${koPosts.length} posts in the `}
+              <a href="/">Korean archive</a>
+              {enPosts.length > 0 ? ")" : ")"}.
+            </p>
+
+            <h2>Focus Areas</h2>
+            <ul>
+              <li>Database storage engines, transaction recovery, and crash-safety verification</li>
+              <li>Systems programming in C/C++ and Rust (async RPC, TUI/CLI tools)</li>
+              <li>Linux debugging and performance analysis (<code>rr</code>, <code>perf</code>, kernel &amp; container environments)</li>
+            </ul>
+
+            <h2>Links</h2>
+            <ul>
+              <li>
+                CV / Portfolio:{" "}
+                <a href={SITE.cvUrl} target="_blank" rel="noopener">
+                  vimkim.dev
+                </a>
+              </li>
+              <li>
+                GitHub:{" "}
+                <a href={SITE.githubUrl} target="_blank" rel="noopener">
+                  github.com/vimkim
+                </a>
+              </li>
+              <li>
+                LinkedIn:{" "}
+                <a href={SITE.linkedinUrl} target="_blank" rel="noopener">
+                  linkedin.com/in/daehyun-kim-519419107
+                </a>
+              </li>
+              <li>
+                English RSS Feed: <a href={rssPath("en")}>/en/rss.xml</a>
+              </li>
+              <li>
+                Korean Edition: <a href="/">blog.vimkim.dev</a> ({koPosts.length} posts)
+              </li>
+            </ul>
+          </>
+        ) : (
+          <>
+            <p>
+              안녕하세요, 시스템 및 데이터베이스 엔진 소프트웨어 엔지니어{" "}
+              <strong>김대현 (vimkim)</strong>입니다.
+            </p>
+            <p>
+              데이터베이스 스토리지/복구(CUBRID), C/C++, Rust, Linux 성능 분석 및 CLI/TUI 개발
+              환경에 대해 탐구하고 기록합니다. 기존에 Velog(<code>@dkvlg</code>)에 작성했던{" "}
+              {koPosts.length}편의 글을 이곳으로 이전해 운영하고 있으며,{" "}
+              <a href="/en/">영문판(/en/)</a>도 함께 운영합니다.
+            </p>
+
+            <h2>Links</h2>
+            <ul>
+              <li>
+                CV / Portfolio:{" "}
+                <a href={SITE.cvUrl} target="_blank" rel="noopener">
+                  vimkim.dev
+                </a>
+              </li>
+              <li>
+                GitHub:{" "}
+                <a href={SITE.githubUrl} target="_blank" rel="noopener">
+                  github.com/vimkim
+                </a>
+              </li>
+              <li>
+                LinkedIn:{" "}
+                <a href={SITE.linkedinUrl} target="_blank" rel="noopener">
+                  linkedin.com/in/daehyun-kim-519419107
+                </a>
+              </li>
+              <li>
+                RSS Feed: <a href={rssPath("ko")}>/rss.xml</a>
+              </li>
+              <li>
+                English Edition: <a href="/en/">/en/</a>
+              </li>
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

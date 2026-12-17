@@ -1,0 +1,359 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import Comments from "../components/Comments.astro";
+import {
+  formatDateLocale,
+  formatPostCount,
+  formatReadingTime,
+  localePath,
+  ogPostPath,
+  otherLocale,
+  postPath,
+  seriesPath,
+  SITE_I18N,
+  tagPath,
+  UI_TEXT,
+  type Locale,
+} from "../i18n";
+import {
+  formatIsoDate,
+  getPublishedPosts,
+  getReadingTimeMinutes,
+  getSeriesGroups,
+  slugifyKey,
+  type BlogPost,
+} from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+  post: BlogPost;
+  newerPost: BlogPost | null;
+  olderPost: BlogPost | null;
+  translatedPost: BlogPost | null;
+}
+
+const { locale, post, newerPost, olderPost, translatedPost } = Astro.props;
+const ui = UI_TEXT[locale].postDetail;
+const other = otherLocale(locale);
+
+const { Content, headings } = await render(post);
+const {
+  title,
+  description,
+  slug,
+  pubDate,
+  updatedDate,
+  tags,
+  series,
+  heroImage,
+  velogUrl,
+} = post.data;
+
+const readingMinutes = getReadingTimeMinutes(post.body);
+const allLocalePosts = await getPublishedPosts(locale);
+const seriesGroup = series
+  ? getSeriesGroups(allLocalePosts).find((s) => s.name === series) ?? null
+  : null;
+const ogImage = ogPostPath(locale, slug);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasRail = tocHeadings.length > 0 || Boolean(seriesGroup);
+
+const alternatePath = translatedPost
+  ? postPath(other, translatedPost.data.slug)
+  : undefined;
+const switchHref = alternatePath ?? localePath(other, "/");
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  ogType="article"
+  publishedTime={pubDate.toISOString()}
+  modifiedTime={updatedDate?.toISOString()}
+  alternatePath={alternatePath}
+  switchHref={switchHref}
+>
+  <div class={hasRail ? "article-layout" : "article-layout article-layout--single"}>
+    <div class="article-main">
+      <article data-pagefind-body>
+        <header class="article-header">
+          <div class="post-meta">
+            <time datetime={formatIsoDate(pubDate)} data-pagefind-meta="date">
+              {formatDateLocale(pubDate, locale)}
+            </time>
+            {
+              updatedDate && (
+                <span>
+                  {ui.updatedPrefix} {formatDateLocale(updatedDate, locale)}
+                </span>
+              )
+            }
+            <span>{formatReadingTime(locale, readingMinutes)}</span>
+            {
+              seriesGroup && (
+                <a
+                  class="series-badge"
+                  href={seriesPath(locale, seriesGroup.slug)}
+                >
+                  {seriesGroup.name}
+                </a>
+              )
+            }
+          </div>
+
+          <h1 class="article-title" data-pagefind-meta="title">
+            {title}
+          </h1>
+
+          {
+            tags.length > 0 && (
+              <div class="tag-list">
+                {tags.map((tag) => (
+                  <a
+                    class="tag-pill"
+                    href={tagPath(locale, slugifyKey(tag))}
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )
+          }
+
+          {
+            translatedPost && alternatePath && (
+              <div class="translation-banner">
+                <span class="translation-banner-label">{ui.translationPrefix}</span>
+                <a href={alternatePath} hreflang={other}>
+                  {translatedPost.data.title} &rarr;
+                </a>
+              </div>
+            )
+          }
+        </header>
+
+        {
+          heroImage && (
+            <figure class="article-hero">
+              <img src={heroImage} alt={title} loading="eager" decoding="async" />
+            </figure>
+          )
+        }
+
+        {
+          hasRail && (
+            <div class="article-inline-nav">
+              {seriesGroup && (
+                <aside class="series-box" aria-label={ui.seriesNavAria}>
+                  <div class="series-box-title">
+                    {ui.seriesPrefix}{" "}
+                    <a href={seriesPath(locale, seriesGroup.slug)}>
+                      {seriesGroup.name}
+                    </a>{" "}
+                    ({formatPostCount(locale, seriesGroup.posts.length)})
+                  </div>
+                  <ol class="series-list">
+                    {seriesGroup.posts.map((sp) => (
+                      <li class={sp.data.slug === slug ? "is-current" : undefined}>
+                        {sp.data.slug === slug ? (
+                          <span>{sp.data.title} ({ui.currentPost})</span>
+                        ) : (
+                          <a href={postPath(locale, sp.data.slug)}>
+                            {sp.data.title}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </aside>
+              )}
+
+              <TableOfContents headings={headings} variant="inline" locale={locale} />
+            </div>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          velogUrl && (
+            <div class="velog-origin">
+              {ui.velogNoticePrefix}
+              <a href={velogUrl} target="_blank" rel="noopener">{velogUrl}</a>
+              {ui.velogNoticeSuffix}
+            </div>
+          )
+        }
+      </article>
+
+      <nav class="post-nav" aria-label={ui.postNavAria}>
+        <div>
+          {
+            newerPost && (
+              <a
+                class="post-nav-link"
+                href={postPath(locale, newerPost.data.slug)}
+              >
+                <span class="post-nav-label">&larr; {ui.newerLabel}</span>
+                <span class="post-nav-title">{newerPost.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+        <div>
+          {
+            olderPost && (
+              <a
+                class="post-nav-link"
+                href={postPath(locale, olderPost.data.slug)}
+              >
+                <span class="post-nav-label">{ui.olderLabel} &rarr;</span>
+                <span class="post-nav-title">{olderPost.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+      </nav>
+
+      <Comments lang={SITE_I18N[locale].giscusLang} />
+    </div>
+
+    {
+      hasRail && (
+        <aside class="article-rail" aria-label={ui.railAria}>
+          <TableOfContents headings={headings} variant="rail" locale={locale} />
+
+          {
+            seriesGroup && (
+              <div class:list={[tocHeadings.length > 0 && "rail-panel"]}>
+                <div class="rail-panel-title">
+                  {ui.seriesPrefix}{" "}
+                  <a href={seriesPath(locale, seriesGroup.slug)}>
+                    {seriesGroup.name}
+                  </a>
+                </div>
+                <ol class="rail-series-list">
+                  {seriesGroup.posts.map((sp) => (
+                    <li class={sp.data.slug === slug ? "is-current" : undefined}>
+                      {sp.data.slug === slug ? (
+                        <span>{sp.data.title}</span>
+                      ) : (
+                        <a href={postPath(locale, sp.data.slug)}>
+                          {sp.data.title}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+
+          <div class="rail-actions">
+            <a href="#top">&uarr; {ui.backToTop}</a>
+            <a href={localePath(locale, "/posts/")}>&larr; {ui.allPostsLink}</a>
+          </div>
+        </aside>
+      )
+    }
+  </div>
+
+  <script is:inline>
+    (function () {
+      var blocks = document.querySelectorAll(".prose pre.astro-code");
+      blocks.forEach(function (pre) {
+        if (!pre.parentNode) return;
+        var wrapper = document.createElement("div");
+        wrapper.className = "code-wrapper";
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-code-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", function () {
+          var code = pre.querySelector("code");
+          var text = code ? code.innerText : pre.innerText;
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Copied";
+            setTimeout(function () {
+              btn.textContent = "Copy";
+            }, 1500);
+          });
+        });
+        wrapper.appendChild(btn);
+      });
+
+      var railLinks = Array.prototype.slice.call(
+        document.querySelectorAll(".toc-rail-list a[data-toc-link]")
+      );
+      if (railLinks.length === 0) return;
+
+      var linkBySlug = new Map();
+      var targets = [];
+      railLinks.forEach(function (link) {
+        var slug = link.getAttribute("data-toc-link");
+        if (!slug) return;
+        linkBySlug.set(slug, link);
+        var target = document.getElementById(slug);
+        if (target) targets.push(target);
+      });
+      if (targets.length === 0) return;
+
+      var railEl = document.querySelector(".article-rail");
+      var activeSlug = "";
+
+      function setActive(slug) {
+        if (!slug || slug === activeSlug) return;
+        activeSlug = slug;
+        railLinks.forEach(function (link) {
+          var isMatch = link.getAttribute("data-toc-link") === slug;
+          link.classList.toggle("is-active", isMatch);
+        });
+        var activeLink = linkBySlug.get(slug);
+        if (activeLink && railEl && railEl.scrollHeight > railEl.clientHeight) {
+          var linkTop = activeLink.offsetTop;
+          var linkBottom = linkTop + activeLink.offsetHeight;
+          if (linkTop < railEl.scrollTop + 24) {
+            railEl.scrollTop = Math.max(0, linkTop - 24);
+          } else if (linkBottom > railEl.scrollTop + railEl.clientHeight - 24) {
+            railEl.scrollTop = linkBottom - railEl.clientHeight + 24;
+          }
+        }
+      }
+
+      function updateFromScroll() {
+        var threshold = 110;
+        var current = targets[0].id;
+        for (var i = 0; i < targets.length; i++) {
+          if (targets[i].getBoundingClientRect().top <= threshold) {
+            current = targets[i].id;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+      }
+
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          ticking = false;
+          updateFromScroll();
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      updateFromScroll();
+    })();
+  </script>
+</BaseLayout>

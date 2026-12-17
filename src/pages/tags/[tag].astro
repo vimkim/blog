@@ -1,7 +1,6 @@
 ---
 import type { GetStaticPaths } from "astro";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import PostCard from "../../components/PostCard.astro";
+import TagDetailPage from "../../views/TagDetailPage.astro";
 import {
   getPublishedPosts,
   getTagCounts,
@@ -10,8 +9,8 @@ import {
 } from "../../utils/posts";
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const posts = await getPublishedPosts();
-  const tagCounts = getTagCounts(posts);
+  const posts = await getPublishedPosts("ko");
+  const tagCounts = getTagCounts(posts, "ko");
   return tagCounts.map((tc) => ({
     params: { tag: tc.slug },
     props: {
@@ -29,19 +28,6 @@ interface Props {
 }
 
 const { tagLabel, posts } = Astro.props;
-const tagSlug = slugifyKey(tagLabel);
 ---
 
-<BaseLayout title={`#${tagLabel}`} description={`#${tagLabel} 태그 글 목록`}>
-  <div class="archive-header">
-    <h1>#{tagLabel}</h1>
-    <p>
-      {posts.length}개의 글 &middot; <a href="/tags/">전체 태그 보기</a> &middot;{" "}
-      <a href={`/posts/?tag=${encodeURIComponent(tagSlug)}`}>전체 인덱스에서 정렬/필터 &rarr;</a>
-    </p>
-  </div>
-
-  <ul class="post-list">
-    {posts.map((post) => <PostCard post={post} />)}
-  </ul>
-</BaseLayout>
+<TagDetailPage locale="ko" tagLabel={tagLabel} posts={posts} />

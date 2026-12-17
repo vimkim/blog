@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  formatDateLocale,
+  formatPostCount,
+  localePath,
+  otherLocale,
+  postPath,
+  seriesPath,
+  UI_TEXT,
+  type Locale,
+} from "../i18n";
+import { getPublishedPosts, getSeriesGroups } from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI_TEXT[locale].series;
+const other = otherLocale(locale);
+
+const posts = await getPublishedPosts(locale);
+const seriesList = getSeriesGroups(posts);
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.pageTitle}
+  description={ui.pageDescription}
+  alternatePath={localePath(other, "/series/")}
+>
+  <div class="archive-header">
+    <h1>{ui.heading}</h1>
+    <p>{ui.totalCount(seriesList.length)}</p>
+  </div>
+
+  {
+    seriesList.length === 0 ? (
+      <section class="empty-state-panel">
+        <h2>{ui.emptyTitle}</h2>
+        <p>{ui.emptyBody}</p>
+        {locale === "en" && (
+          <div class="chip-row">
+            <a class="btn-chip" href="/series/">Browse Korean series &rarr;</a>
+          </div>
+        )}
+      </section>
+    ) : (
+      <ul class="series-grid">
+        {
+          seriesList.map((s) => (
+            <li class="series-card">
+              <div class="series-card-meta">
+                <span>{formatPostCount(locale, s.posts.length)}</span>
+                <span>&middot;</span>
+                <span>
+                  {ui.latestUpdated} {formatDateLocale(s.latestDate, locale)}
+                </span>
+              </div>
+              <h2 class="series-card-title">
+                <a href={seriesPath(locale, s.slug)}>{s.name}</a>
+              </h2>
+              <ol class="series-list" style="margin-top: 0.45rem;">
+                {s.posts.map((p) => (
+                  <li>
+                    <a href={postPath(locale, p.data.slug)}>
+                      {p.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))
+        }
+      </ul>
+    )
+  }
+</BaseLayout>

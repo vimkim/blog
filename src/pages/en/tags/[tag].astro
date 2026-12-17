@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from "astro";
+import TagDetailPage from "../../../views/TagDetailPage.astro";
+import {
+  getPublishedPosts,
+  getTagCounts,
+  slugifyKey,
+  type BlogPost,
+} from "../../../utils/posts";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts("en");
+  const tagCounts = getTagCounts(posts, "en");
+  return tagCounts.map((tc) => ({
+    params: { tag: tc.slug },
+    props: {
+      tagLabel: tc.tag,
+      posts: posts.filter((p) =>
+        p.data.tags.some((t) => slugifyKey(t) === tc.slug),
+      ),
+    },
+  }));
+};
+
+interface Props {
+  tagLabel: string;
+  posts: BlogPost[];
+}
+
+const { tagLabel, posts } = Astro.props;
+---
+
+<TagDetailPage locale="en" tagLabel={tagLabel} posts={posts} />

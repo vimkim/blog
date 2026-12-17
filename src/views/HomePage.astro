@@ -1,0 +1,214 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import { SITE } from "../config";
+import {
+  formatPostCount,
+  localePath,
+  otherLocale,
+  rssPath,
+  seriesPath,
+  SITE_I18N,
+  tagPath,
+  UI_TEXT,
+  type Locale,
+} from "../i18n";
+import {
+  getPublishedPosts,
+  getSeriesGroups,
+  getTagCounts,
+  getYearCounts,
+  slugifyKey,
+} from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI_TEXT[locale].home;
+const siteMeta = SITE_I18N[locale];
+const other = otherLocale(locale);
+
+const allPosts = await getPublishedPosts(locale);
+const koPostsCount = locale === "en" ? (await getPublishedPosts("ko")).length : 0;
+const recentPosts = allPosts.slice(0, SITE.recentPostsCount);
+const seriesGroups = getSeriesGroups(allPosts);
+const topTags = getTagCounts(allPosts, locale).slice(0, 16);
+const yearCounts = getYearCounts(allPosts);
+const oldestYear = yearCounts[yearCounts.length - 1]?.year;
+const latestYear = yearCounts[0]?.year;
+---
+
+<BaseLayout
+  locale={locale}
+  alternatePath={localePath(other, "/")}
+>
+  <section class="home-masthead">
+    <div class="home-masthead-copy">
+      <h1 class="intro-title">{siteMeta.title}</h1>
+      <p class="intro-desc">{siteMeta.heroDesc}</p>
+      {
+        oldestYear && latestYear && (
+          <p class="home-summary-stat">
+            {ui.summaryStat(allPosts.length, oldestYear, latestYear)}
+          </p>
+        )
+      }
+    </div>
+
+    <div class="chip-row">
+      {
+        allPosts.length > 0 && (
+          <a class="btn-chip btn-chip--primary" href={localePath(locale, "/posts/")}>
+            {ui.allPostsCta(allPosts.length)} &rarr;
+          </a>
+        )
+      }
+      {
+        locale === "en" && (
+          <a class="btn-chip" href={localePath("en", "/about/")}>
+            About
+          </a>
+        )
+      }
+      <a class="btn-chip" href={SITE.cvUrl} target="_blank" rel="noopener">
+        CV &#8599;
+      </a>
+      <a class="btn-chip" href={SITE.githubUrl} target="_blank" rel="noopener">
+        GitHub
+      </a>
+      <a class="btn-chip" href={SITE.linkedinUrl} target="_blank" rel="noopener">
+        LinkedIn
+      </a>
+      <a class="btn-chip" href={rssPath(locale)}>RSS</a>
+      {
+        locale === "en" && (
+          <a class="btn-chip" href="/">
+            Korean Archive ({koPostsCount})
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    allPosts.length === 0 ? (
+      <section class="empty-state-panel" aria-labelledby="empty-home-heading">
+        <h2 id="empty-home-heading">{ui.emptyTitle}</h2>
+        <p>{ui.emptyBody}</p>
+        <div class="chip-row">
+          <a class="btn-chip btn-chip--primary" href={localePath(locale, "/about/")}>
+            {locale === "en" ? "Read About Page →" : "소개 보기 →"}
+          </a>
+          {locale === "en" && (
+            <a class="btn-chip" href="/">
+              Browse {koPostsCount} Korean posts &rarr;
+            </a>
+          )}
+        </div>
+      </section>
+    ) : (
+      <div class="home-grid">
+        <div class="home-main">
+          <section aria-labelledby="recent-posts-heading">
+            <div class="section-head">
+              <h2 id="recent-posts-heading">{ui.recentPosts}</h2>
+              <a class="section-more" href={localePath(locale, "/posts/")}>
+                {ui.sortFilterLink} &rarr;
+              </a>
+            </div>
+            <ul class="post-list">
+              {recentPosts.map((post) => (
+                <PostCard post={post} locale={locale} showThumbnail />
+              ))}
+            </ul>
+            <div class="home-more-bar">
+              <span class="index-status">
+                {ui.showingRecent(recentPosts.length, allPosts.length)}
+              </span>
+              <a class="btn-chip" href={localePath(locale, "/posts/")}>
+                {ui.viewTableCta} &rarr;
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <aside class="home-sidebar" aria-label={ui.sidebarAria}>
+          {
+            yearCounts.length > 0 && (
+              <section class="side-panel" aria-labelledby="years-heading">
+                <div class="side-panel-head">
+                  <h2 id="years-heading">{ui.yearsHeading}</h2>
+                  <a href={localePath(locale, "/posts/")}>{ui.allLabel}</a>
+                </div>
+                <ul class="year-archive-list">
+                  {yearCounts.map((y) => (
+                    <li>
+                      <a
+                        class="year-archive-link"
+                        href={`${localePath(locale, "/posts/")}?year=${y.year}`}
+                      >
+                        <span>{ui.yearLabel(y.year)}</span>
+                        <span class="year-archive-count">
+                          {formatPostCount(locale, y.count)}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            seriesGroups.length > 0 && (
+              <section class="side-panel" aria-labelledby="series-heading">
+                <div class="side-panel-head">
+                  <h2 id="series-heading">{ui.seriesHeading}</h2>
+                  <a href={localePath(locale, "/series/")}>{ui.allLabel}</a>
+                </div>
+                <ul class="side-series-list">
+                  {seriesGroups.map((s) => (
+                    <li>
+                      <a
+                        class="side-series-link"
+                        href={seriesPath(locale, s.slug)}
+                      >
+                        <span>{s.name}</span>
+                        <span class="year-archive-count">
+                          {formatPostCount(locale, s.posts.length)}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          {
+            topTags.length > 0 && (
+              <section class="side-panel" aria-labelledby="tags-heading">
+                <div class="side-panel-head">
+                  <h2 id="tags-heading">{ui.tagsHeading}</h2>
+                  <a href={localePath(locale, "/tags/")}>{ui.allLabel}</a>
+                </div>
+                <div class="tag-list">
+                  {topTags.map((t) => (
+                    <a
+                      class="tag-pill"
+                      href={tagPath(locale, slugifyKey(t.tag))}
+                    >
+                      #{t.tag} ({t.count})
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </aside>
+      </div>
+    )
+  }
+</BaseLayout>

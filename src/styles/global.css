@@ -87,6 +87,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html[lang="en"] body {
+  word-break: normal;
+}
+
 a {
   color: var(--accent);
   text-decoration: underline;
@@ -199,6 +203,42 @@ h4 {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.lang-switch-item {
+  padding: 0.3rem 0.52rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lang-switch-item + .lang-switch-item {
+  border-left: 1px solid var(--line);
+}
+
+.lang-switch-item:hover {
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.lang-switch-item.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .page-shell {
@@ -1620,4 +1660,53 @@ h4 {
 
 .tag-dir-item[hidden] {
   display: none;
+}
+
+/* Bilingual translation banner & empty-state panel */
+.translation-banner {
+  margin-top: 0.85rem;
+  padding: 0.52rem 0.78rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.86rem;
+  color: var(--body);
+}
+
+.translation-banner-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.translation-banner a {
+  font-weight: 560;
+  text-decoration: none;
+}
+
+.translation-banner a:hover {
+  text-decoration: underline;
+}
+
+.empty-state-panel {
+  margin-top: 1.25rem;
+  padding: 1.5rem 1.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.empty-state-panel h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  font-weight: 680;
+}
+
+.empty-state-panel p {
+  margin: 0 0 1rem;
+  color: var(--body);
+  max-width: 64ch;
 }

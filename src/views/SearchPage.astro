@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, otherLocale, UI_TEXT, type Locale } from "../i18n";
+import { getPublishedPosts } from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI_TEXT[locale].search;
+const other = otherLocale(locale);
+const posts = await getPublishedPosts(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.pageTitle}
+  description={ui.pageDescription}
+  alternatePath={localePath(other, "/search/")}
+>
+  <div class="narrow-shell">
+    <div class="archive-header">
+      <h1>{ui.heading}</h1>
+      <p>
+        {ui.introPrefix}
+        <a href={localePath(locale, "/posts/")}>{ui.introLink}</a>
+        {ui.introSuffix}
+      </p>
+    </div>
+
+    {
+      posts.length === 0 ? (
+        <section class="empty-state-panel">
+          <h2>{ui.emptyTitle}</h2>
+          <p>{ui.emptyBody}</p>
+          {locale === "en" && (
+            <div class="chip-row">
+              <a class="btn-chip" href="/search/">Open Korean search &rarr;</a>
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+          <div id="search"></div>
+
+          <script
+            is:inline
+            define:vars={{
+              translations: ui.pagefind,
+              devNotice: ui.devNotice,
+            }}
+          >
+            (function () {
+              var container = document.getElementById("search");
+              if (!container) return;
+
+              var script = document.createElement("script");
+              script.src = "/pagefind/pagefind-ui.js";
+              script.onload = function () {
+                if (typeof window.PagefindUI !== "function") return;
+                new window.PagefindUI({
+                  element: "#search",
+                  showSubResults: true,
+                  showImages: false,
+                  translations: translations,
+                });
+              };
+              script.onerror = function () {
+                container.innerHTML =
+                  '<p style="color: var(--muted); font-size: 0.94rem;">' +
+                  devNotice +
+                  "</p>";
+              };
+              document.body.appendChild(script);
+            })();
+          </script>
+        </>
+      )
+    }
+  </div>
+</BaseLayout>

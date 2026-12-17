@@ -1,6 +1,15 @@
 ---
 import "../styles/global.css";
 import { SITE } from "../config";
+import {
+  localePath,
+  ogDefaultPath,
+  otherLocale,
+  rssPath,
+  SITE_I18N,
+  UI_TEXT,
+  type Locale,
+} from "../i18n";
 
 interface Props {
   title?: string;
@@ -9,33 +18,54 @@ interface Props {
   ogType?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
+  locale?: Locale;
+  switchHref?: string;
+  alternatePath?: string;
 }
 
 const {
+  locale = "ko",
   title,
-  description = SITE.description,
-  ogImage = "/og/default.png",
+  description = SITE_I18N[locale].description,
+  ogImage = ogDefaultPath(locale),
   ogType = "website",
   publishedTime,
   modifiedTime,
+  switchHref,
+  alternatePath,
 } = Astro.props;
+
+const localeMeta = SITE_I18N[locale];
+const ui = UI_TEXT[locale];
+const other = otherLocale(locale);
 
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const canonicalUrl = new URL(Astro.url.pathname, SITE.siteUrl).toString();
 const ogImageUrl = new URL(ogImage, SITE.siteUrl).toString();
 const pathname = Astro.url.pathname;
 
+const koUrl = alternatePath
+  ? new URL(locale === "ko" ? pathname : alternatePath, SITE.siteUrl).toString()
+  : undefined;
+const enUrl = alternatePath
+  ? new URL(locale === "en" ? pathname : alternatePath, SITE.siteUrl).toString()
+  : undefined;
+
+const otherHref = switchHref ?? alternatePath ?? localePath(other, "/");
+const koHref = locale === "ko" ? pathname : otherHref;
+const enHref = locale === "en" ? pathname : otherHref;
+
 const navItems = [
-  { href: "/posts/", label: "Posts", match: "/posts" },
-  { href: "/tags/", label: "Tags", match: "/tags" },
-  { href: "/series/", label: "Series", match: "/series" },
-  { href: "/search/", label: "Search", match: "/search" },
-  { href: "/about/", label: "About", match: "/about" },
+  { href: localePath(locale, "/posts/"), label: ui.nav.posts, match: localePath(locale, "/posts") },
+  { href: localePath(locale, "/tags/"), label: ui.nav.tags, match: localePath(locale, "/tags") },
+  { href: localePath(locale, "/series/"), label: ui.nav.series, match: localePath(locale, "/series") },
+  { href: localePath(locale, "/search/"), label: ui.nav.search, match: localePath(locale, "/search") },
+  { href: localePath(locale, "/about/"), label: ui.nav.about, match: localePath(locale, "/about") },
 ];
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,15 +73,20 @@ const navItems = [
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
     <link rel="canonical" href={canonicalUrl} />
+    {koUrl && <link rel="alternate" hreflang="ko" href={koUrl} />}
+    {enUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
+    {enUrl && <link rel="alternate" hreflang="x-default" href={enUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={`${SITE.title} RSS`}
-      href="/rss.xml"
+      title={`${SITE.title} (${locale.toUpperCase()}) RSS`}
+      href={rssPath(locale)}
     />
 
     <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    {alternatePath && <meta property="og:locale:alternate" content={SITE_I18N[other].ogLocale} />}
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -106,10 +141,10 @@ const navItems = [
 
     <header class="site-header">
       <div class="header-inner">
-        <a class="site-brand" href="/">
+        <a class="site-brand" href={localePath(locale, "/")}>
           <span>blog.vimkim.dev</span>
         </a>
-        <nav class="site-nav" aria-label="Main navigation">
+        <nav class="site-nav" aria-label={ui.nav.ariaLabel}>
           {
             navItems.map((item) => {
               const isCurrent = pathname.startsWith(item.match);
@@ -125,13 +160,31 @@ const navItems = [
             })
           }
           <a class="nav-link" href={SITE.cvUrl} target="_blank" rel="noopener">
-            CV &#8599;
+            {ui.nav.cv} &#8599;
           </a>
+          <div class="lang-switch" role="group" aria-label={ui.nav.langSwitchAria}>
+            <a
+              class:list={["lang-switch-item", locale === "ko" && "is-active"]}
+              href={koHref}
+              hreflang="ko"
+              aria-current={locale === "ko" ? "true" : undefined}
+            >
+              KO
+            </a>
+            <a
+              class:list={["lang-switch-item", locale === "en" && "is-active"]}
+              href={enHref}
+              hreflang="en"
+              aria-current={locale === "en" ? "true" : undefined}
+            >
+              EN
+            </a>
+          </div>
           <button
             class="btn-control"
             id="theme-toggle"
             type="button"
-            aria-label="Toggle dark mode"
+            aria-label={ui.nav.toggleThemeAria}
           >
             <svg class="btn-icon" aria-hidden="true">
               <use id="theme-icon-use" href="#icon-moon" />
@@ -152,7 +205,7 @@ const navItems = [
         <a href={SITE.cvUrl} target="_blank" rel="noopener">vimkim.dev</a>
         <a href={SITE.githubUrl} target="_blank" rel="noopener">GitHub</a>
         <a href={SITE.linkedinUrl} target="_blank" rel="noopener">LinkedIn</a>
-        <a href="/rss.xml">RSS</a>
+        <a href={rssPath(locale)}>RSS</a>
       </div>
     </footer>
 

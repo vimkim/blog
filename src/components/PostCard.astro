@@ -1,6 +1,13 @@
 ---
 import {
-  formatDate,
+  formatDateLocale,
+  formatReadingTime,
+  postPath,
+  seriesPath,
+  tagPath,
+  type Locale,
+} from "../i18n";
+import {
   formatIsoDate,
   getPostThumbnail,
   getReadingTimeMinutes,
@@ -10,30 +17,32 @@ import {
 
 interface Props {
   post: BlogPost;
+  locale?: Locale;
   showThumbnail?: boolean;
 }
 
-const { post, showThumbnail = false } = Astro.props;
+const { post, locale = "ko", showThumbnail = false } = Astro.props;
 const { title, description, slug, pubDate, tags, series } = post.data;
 const readingMinutes = getReadingTimeMinutes(post.body);
 const thumbnail = showThumbnail ? getPostThumbnail(post) : undefined;
+const href = postPath(locale, slug);
 ---
 
 <li class:list={["post-item", thumbnail && "post-item--has-thumb"]}>
   <div class="post-date-gutter">
-    <time datetime={formatIsoDate(pubDate)}>{formatDate(pubDate)}</time>
+    <time datetime={formatIsoDate(pubDate)}>{formatDateLocale(pubDate, locale)}</time>
   </div>
 
   <div class="post-item-body">
     <div class="post-title-row">
       <h3 class="post-card-title">
-        <a href={`/posts/${encodeURIComponent(slug)}/`}>{title}</a>
+        <a href={href}>{title}</a>
       </h3>
       {
         series && (
           <a
             class="series-badge"
-            href={`/series/${encodeURIComponent(slugifyKey(series))}/`}
+            href={seriesPath(locale, slugifyKey(series))}
           >
             {series}
           </a>
@@ -44,14 +53,14 @@ const thumbnail = showThumbnail ? getPostThumbnail(post) : undefined;
     {description && <p class="post-card-desc">{description}</p>}
 
     <div class="post-item-foot">
-      <span class="post-reading-meta">{readingMinutes}분 읽기</span>
+      <span class="post-reading-meta">{formatReadingTime(locale, readingMinutes)}</span>
       {
         tags.length > 0 && (
           <div class="tag-list">
             {tags.map((tag) => (
               <a
                 class="tag-pill"
-                href={`/tags/${encodeURIComponent(slugifyKey(tag))}/`}
+                href={tagPath(locale, slugifyKey(tag))}
               >
                 #{tag}
               </a>
@@ -66,7 +75,7 @@ const thumbnail = showThumbnail ? getPostThumbnail(post) : undefined;
     thumbnail && (
       <a
         class="post-thumb"
-        href={`/posts/${encodeURIComponent(slug)}/`}
+        href={href}
         aria-hidden="true"
         tabindex="-1"
       >

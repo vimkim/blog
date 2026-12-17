@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from "astro";
+import PostDetailPage from "../../../views/PostDetailPage.astro";
+import {
+  findTranslatedPost,
+  getAllPublishedPosts,
+  getPublishedPosts,
+  type BlogPost,
+} from "../../../utils/posts";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const allPosts = await getAllPublishedPosts();
+  const posts = await getPublishedPosts("en");
+  return posts.map((post, index) => ({
+    params: { slug: post.data.slug },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+      translatedPost: findTranslatedPost(post, allPosts),
+    },
+  }));
+};
+
+interface Props {
+  post: BlogPost;
+  newerPost: BlogPost | null;
+  olderPost: BlogPost | null;
+  translatedPost: BlogPost | null;
+}
+
+const { post, newerPost, olderPost, translatedPost } = Astro.props;
+---
+
+<PostDetailPage
+  locale="en"
+  post={post}
+  newerPost={newerPost}
+  olderPost={olderPost}
+  translatedPost={translatedPost}
+/>

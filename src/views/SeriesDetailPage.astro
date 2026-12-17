@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import { localePath, otherLocale, UI_TEXT, type Locale } from "../i18n";
+import { type SeriesGroup } from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+  series: SeriesGroup;
+}
+
+const { locale, series } = Astro.props;
+const ui = UI_TEXT[locale].series;
+const other = otherLocale(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={series.name}
+  description={ui.detailDescription(series.name)}
+  switchHref={localePath(other, "/series/")}
+>
+  <div class="archive-header">
+    <h1>{series.name}</h1>
+    <p>
+      {ui.detailCount(series.posts.length)} &middot;{" "}
+      <a href={localePath(locale, "/series/")}>{ui.detailAllSeries}</a> &middot;{" "}
+      <a href={`${localePath(locale, "/posts/")}?series=${encodeURIComponent(series.slug)}`}>
+        {ui.detailInIndex} &rarr;
+      </a>
+    </p>
+  </div>
+
+  <ul class="post-list">
+    {series.posts.map((post) => <PostCard post={post} locale={locale} />)}
+  </ul>
+</BaseLayout>

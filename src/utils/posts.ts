@@ -1,12 +1,46 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { otherLocale, type Locale } from "../i18n";
 
 export type BlogPost = CollectionEntry<"blog">;
 
-export async function getPublishedPosts(): Promise<BlogPost[]> {
+export function getPostLang(post: BlogPost): Locale {
+  return post.data.lang === "en" || post.id.startsWith("en/") ? "en" : "ko";
+}
+
+export async function getAllPublishedPosts(): Promise<BlogPost[]> {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
   return posts.sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
+}
+
+export async function getPublishedPosts(locale: Locale = "ko"): Promise<BlogPost[]> {
+  const posts = await getAllPublishedPosts();
+  return posts.filter((post) => getPostLang(post) === locale);
+}
+
+export function getPostTranslationKey(post: BlogPost): string {
+  return post.data.translationKey ?? post.data.translationOf ?? post.data.slug;
+}
+
+export function findTranslatedPost(
+  post: BlogPost,
+  allPosts: BlogPost[],
+): BlogPost | null {
+  const targetLang = otherLocale(getPostLang(post));
+  const selfKey = getPostTranslationKey(post);
+
+  for (const candidate of allPosts) {
+    if (getPostLang(candidate) !== targetLang) continue;
+    if (
+      getPostTranslationKey(candidate) === selfKey ||
+      candidate.data.translationOf === post.data.slug ||
+      post.data.translationOf === candidate.data.slug
+    ) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 export function formatDate(date: Date): string {
@@ -84,7 +118,10 @@ export function slugifyKey(value: string): string {
     .replace(/[/?#%]+/g, "-");
 }
 
-export function getTagCounts(posts: BlogPost[]): TagCount[] {
+export function getTagCounts(
+  posts: BlogPost[],
+  locale: Locale = "ko",
+): TagCount[] {
   const map = new Map<string, { tag: string; count: number }>();
   for (const post of posts) {
     for (const tag of post.data.tags) {
@@ -99,7 +136,7 @@ export function getTagCounts(posts: BlogPost[]): TagCount[] {
   }
   return Array.from(map.entries())
     .map(([slug, { tag, count }]) => ({ tag, slug, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "ko"));
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, locale));
 }
 
 export interface SeriesGroup {

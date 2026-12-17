@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from "astro";
+import SeriesDetailPage from "../../../views/SeriesDetailPage.astro";
+import {
+  getPublishedPosts,
+  getSeriesGroups,
+  type SeriesGroup,
+} from "../../../utils/posts";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getPublishedPosts("en");
+  const seriesGroups = getSeriesGroups(posts);
+  return seriesGroups.map((series) => ({
+    params: { slug: series.slug },
+    props: { series },
+  }));
+};
+
+interface Props {
+  series: SeriesGroup;
+}
+
+const { series } = Astro.props;
+---
+
+<SeriesDetailPage locale="en" series={series} />

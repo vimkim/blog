@@ -1,0 +1,193 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  localePath,
+  otherLocale,
+  SITE_I18N,
+  tagPath,
+  UI_TEXT,
+  type Locale,
+} from "../i18n";
+import { getPublishedPosts, getTagCounts } from "../utils/posts";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI_TEXT[locale].tags;
+const collatorLocale = SITE_I18N[locale].collatorLocale;
+const other = otherLocale(locale);
+
+const posts = await getPublishedPosts(locale);
+const tags = getTagCounts(posts, locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.pageTitle}
+  description={ui.pageDescription}
+  alternatePath={localePath(other, "/tags/")}
+>
+  <div class="archive-header">
+    <h1>{ui.heading}</h1>
+    <p id="tags-status">{ui.totalCount(tags.length)}</p>
+  </div>
+
+  {
+    tags.length === 0 ? (
+      <section class="empty-state-panel">
+        <h2>{ui.emptyTitle}</h2>
+        <p>{ui.emptyBody}</p>
+        {locale === "en" && (
+          <div class="chip-row">
+            <a class="btn-chip" href="/tags/">Browse Korean tags &rarr;</a>
+          </div>
+        )}
+      </section>
+    ) : (
+      <>
+        <div class="tags-toolbar">
+          <div class="filter-search-wrap" style="max-width: 340px;">
+            <input
+              id="tag-filter-q"
+              class="filter-input"
+              type="search"
+              placeholder={ui.filterPlaceholder}
+              aria-label={ui.filterAria}
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="view-toggle" role="group" aria-label={ui.sortAria}>
+            <button
+              type="button"
+              class="view-toggle-btn"
+              data-tag-sort="count"
+              aria-pressed="true"
+            >
+              {ui.sortCount}
+            </button>
+            <button
+              type="button"
+              class="view-toggle-btn"
+              data-tag-sort="alpha"
+              aria-pressed="false"
+            >
+              {ui.sortAlpha}
+            </button>
+          </div>
+        </div>
+
+        <div id="tags-directory" class="tags-directory">
+          {
+            tags.map((t) => (
+              <a
+                class="btn-chip tag-dir-item"
+                href={tagPath(locale, t.slug)}
+                data-tag-name={t.tag.toLowerCase()}
+                data-tag-label={t.tag}
+                data-tag-count={String(t.count)}
+              >
+                <span>#{t.tag}</span>
+                <span class="year-archive-count">({t.count})</span>
+              </a>
+            ))
+          }
+        </div>
+
+        <script
+          is:inline
+          define:vars={{
+            collatorLocale,
+            statusPrefixTotal: ui.statusPrefixTotal,
+            statusPrefixShown: ui.statusPrefixShown,
+            statusSep: ui.statusSep,
+            statusSuffix: ui.statusSuffix,
+            localeKey: locale,
+          }}
+        >
+          (function () {
+            var container = document.getElementById("tags-directory");
+            var qInput = document.getElementById("tag-filter-q");
+            var statusEl = document.getElementById("tags-status");
+            var sortBtns = Array.prototype.slice.call(
+              document.querySelectorAll("[data-tag-sort]")
+            );
+            if (!container || !qInput) return;
+
+            var items = Array.prototype.slice.call(container.children);
+            var total = items.length;
+            var sortMode = "count";
+            var collator = new Intl.Collator(collatorLocale, {
+              numeric: true,
+              sensitivity: "base",
+            });
+
+            function render() {
+              var q = qInput.value.trim().toLowerCase();
+              var sorted = items.slice().sort(function (a, b) {
+                if (sortMode === "alpha") {
+                  return collator.compare(
+                    a.getAttribute("data-tag-label") || "",
+                    b.getAttribute("data-tag-label") || ""
+                  );
+                }
+                var diff =
+                  (Number(b.getAttribute("data-tag-count")) || 0) -
+                  (Number(a.getAttribute("data-tag-count")) || 0);
+                if (diff !== 0) return diff;
+                return collator.compare(
+                  a.getAttribute("data-tag-label") || "",
+                  b.getAttribute("data-tag-label") || ""
+                );
+              });
+
+              var frag = document.createDocumentFragment();
+              var visible = 0;
+              sorted.forEach(function (el) {
+                var name = el.getAttribute("data-tag-name") || "";
+                var match = !q || name.indexOf(q) !== -1;
+                el.hidden = !match;
+                if (match) visible += 1;
+                frag.appendChild(el);
+              });
+              container.appendChild(frag);
+
+              sortBtns.forEach(function (btn) {
+                btn.setAttribute(
+                  "aria-pressed",
+                  btn.getAttribute("data-tag-sort") === sortMode ? "true" : "false"
+                );
+              });
+
+              if (statusEl) {
+                if (localeKey === "en") {
+                  var unit = total === 1 ? " tag" : " tags";
+                  statusEl.textContent = q
+                    ? statusPrefixShown + visible + statusSep + total + unit
+                    : total + unit;
+                } else {
+                  statusEl.textContent = q
+                    ? statusPrefixShown + visible + statusSep + total + statusSuffix
+                    : statusPrefixTotal + total + statusSuffix;
+                }
+              }
+            }
+
+            qInput.addEventListener("input", render);
+            sortBtns.forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var next = btn.getAttribute("data-tag-sort");
+                if (next === "count" || next === "alpha") {
+                  sortMode = next;
+                  render();
+                }
+              });
+            });
+          })();
+        </script>
+      </>
+    )
+  }
+</BaseLayout>

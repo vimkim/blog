@@ -1,20 +1,23 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { UI_TEXT, type Locale } from "../i18n";
 
 interface Props {
   headings: MarkdownHeading[];
   variant?: "inline" | "rail";
+  locale?: Locale;
 }
 
-const { headings, variant = "inline" } = Astro.props;
+const { headings, variant = "inline", locale = "ko" } = Astro.props;
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const tocText = UI_TEXT[locale].toc;
 ---
 
 {
   tocHeadings.length > 0 &&
     (variant === "rail" ? (
-      <nav class="toc-rail" aria-label="목차">
-        <div class="toc-rail-title">목차</div>
+      <nav class="toc-rail" aria-label={tocText.ariaLabel}>
+        <div class="toc-rail-title">{tocText.title}</div>
         <ul class="toc-rail-list">
           {tocHeadings.map((h) => (
             <li class={`depth-${h.depth}`}>
@@ -27,7 +30,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
       </nav>
     ) : (
       <details class="toc-box">
-        <summary>목차 ({tocHeadings.length})</summary>
+        <summary>{tocText.title} ({tocHeadings.length})</summary>
         <ul class="toc-list">
           {tocHeadings.map((h) => (
             <li class={`depth-${h.depth}`}>

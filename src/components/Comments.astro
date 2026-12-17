@@ -1,6 +1,11 @@
 ---
 import { GISCUS } from "../config";
 
+interface Props {
+  lang?: string;
+}
+
+const { lang = GISCUS.lang } = Astro.props;
 const isConfigured = Boolean(GISCUS.repoId && GISCUS.categoryId);
 const isDev = import.meta.env.DEV;
 ---
@@ -17,7 +22,7 @@ const isDev = import.meta.env.DEV;
           category: GISCUS.category,
           categoryId: GISCUS.categoryId,
           mapping: GISCUS.mapping,
-          lang: GISCUS.lang,
+          lang,
         }}
       >
         (function () {

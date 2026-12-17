@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro";
-import { SITE } from "../../config";
+import { SITE_I18N } from "../../i18n";
 import { renderOgPng } from "../../utils/og";
 
 export const GET: APIRoute = async () => {
+  const meta = SITE_I18N.ko;
   const png = await renderOgPng({
-    title: SITE.title,
-    subtitle: SITE.description,
+    title: meta.title,
+    subtitle: meta.description,
     meta: "vimkim.dev",
     tags: ["Systems", "Database", "Rust", "Linux"],
   });
