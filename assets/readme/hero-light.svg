@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="hero-light-title hero-light-desc">
+  <title id="hero-light-title">vimkim's blog: Astro 5 Technical Blog</title>
+  <desc id="hero-light-desc">Bilingual Korean and English static technical blog built with Astro 5, Pagefind, and Satori, deployed to GitHub Pages at blog.vimkim.dev.</desc>
+
+  <rect x="1" y="1" width="1198" height="318" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="44" y="56" width="4" height="208" rx="2" fill="#0f766e"/>
+
+  <text x="68" y="88" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="600" letter-spacing="1.2" fill="#64748b">ASTRO 5 · GITHUB PAGES</text>
+  <text x="68" y="148" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="48" font-weight="700" fill="#0f172a">vimkim's blog</text>
+  <text x="68" y="190" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="22" font-weight="400" fill="#334155">Bilingual notes on databases, Rust, and Linux</text>
+  <text x="68" y="222" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="20" font-weight="400" fill="#64748b">blog.vimkim.dev  ·  Korean / English</text>
+  <text x="68" y="260" xml:space="preserve" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="500" fill="#64748b">just dev  |  just build  |  just check</text>
+
+  <rect x="628" y="34" width="528" height="252" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="628" y1="82" x2="1156" y2="82" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="652" y="64" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="500" fill="#64748b">$ just check</text>
+  <circle cx="1132" cy="58" r="5" fill="#0f766e"/>
+
+  <text x="652" y="122" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="600" fill="#0f172a">src/data/blog/</text>
+  <rect x="924" y="100" width="210" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1029" y="122" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="18" font-weight="600" fill="#0f766e">46 KO · 9 EN</text>
+
+  <text x="652" y="166" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="500" fill="#334155">satori + resvg</text>
+  <rect x="924" y="144" width="210" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1029" y="166" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="18" font-weight="500" fill="#64748b">OG PNG cards</text>
+
+  <text x="652" y="210" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="500" fill="#334155">pagefind --site dist</text>
+  <rect x="924" y="188" width="210" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1029" y="210" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="18" font-weight="500" fill="#64748b">Static search</text>
+
+  <text x="652" y="254" font-family="ui-monospace, &quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, Consolas, &quot;SF Mono&quot;, SFMono-Regular, Menlo, &quot;Liberation Mono&quot;, &quot;DejaVu Sans Mono&quot;, &quot;Malgun Gothic&quot;, monospace" font-size="18" font-weight="500" fill="#334155">deploy.yml</text>
+  <rect x="924" y="232" width="210" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="1029" y="254" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI Variable&quot;, &quot;Segoe UI&quot;, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, &quot;Malgun Gothic&quot;, sans-serif" font-size="18" font-weight="500" fill="#64748b">blog.vimkim.dev</text>
+</svg>

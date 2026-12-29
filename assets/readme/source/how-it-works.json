@@ -1,0 +1,168 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How vimkim/blog builds and deploys",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "how-it-works.html",
+    "repository": {
+      "url": "https://github.com/vimkim/blog.git",
+      "provider": "github",
+      "revision": "b71b8c4a53b8e25e0d77027dca09be4db7415240"
+    },
+    "legend": {
+      "entries": {
+        "external": { "label": "External source" },
+        "frontend": { "label": "CLI entry" },
+        "backend": { "label": "Build step" },
+        "security": { "label": "Verification guard" },
+        "database": { "label": "Content store" },
+        "cloud": { "label": "GitHub Pages" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "content", "label": "Content & Migration" },
+    { "id": "build", "label": "Astro Build Pipeline" },
+    { "id": "verify", "label": "Guards & Deploy", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "author", "label": "1. Source Content", "fromCol": 0, "toCol": 1 },
+    { "id": "generate", "label": "2. Build & Index", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "publish", "label": "3. Verify & Publish", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": [
+    "velog_sync",
+    "md_posts",
+    "astro_build",
+    "og_render",
+    "pagefind_idx",
+    "verify_guard",
+    "publish_guard",
+    "gh_pages"
+  ],
+  "nodes": [
+    {
+      "id": "velog_sync",
+      "lane": "content",
+      "col": 0,
+      "type": "external",
+      "label": "Velog GraphQL",
+      "sublabel": "migrate-velog.py",
+      "sources": [
+        { "path": "scripts/migrate-velog.py", "line": 18, "end_line": 36 }
+      ]
+    },
+    {
+      "id": "md_posts",
+      "lane": "content",
+      "col": 1,
+      "type": "database",
+      "label": "Markdown & Media",
+      "sublabel": "46 KO · 9 EN · 133 imgs",
+      "sources": [
+        { "path": "src/content.config.ts", "line": 4, "end_line": 32 },
+        { "path": "src/utils/posts.ts", "line": 10, "end_line": 20 }
+      ]
+    },
+    {
+      "id": "astro_build",
+      "lane": "build",
+      "col": 1,
+      "type": "backend",
+      "label": "astro build",
+      "sublabel": "KO/EN · RSS · sitemap",
+      "sources": [
+        { "path": "justfile", "line": 21, "end_line": 23 },
+        { "path": "astro.config.mjs", "line": 4, "end_line": 34 },
+        { "path": "src/pages/rss.xml.ts", "line": 1, "end_line": 23 }
+      ]
+    },
+    {
+      "id": "og_render",
+      "lane": "build",
+      "col": 2,
+      "type": "backend",
+      "label": "Satori + resvg",
+      "sublabel": "Pretendard OG PNGs",
+      "sources": [
+        { "path": "src/utils/og.ts", "line": 7, "end_line": 45 }
+      ]
+    },
+    {
+      "id": "pagefind_idx",
+      "lane": "build",
+      "col": 3,
+      "type": "backend",
+      "label": "pagefind --site dist",
+      "sublabel": "Static search index",
+      "sources": [
+        { "path": "package.json", "line": 9, "end_line": 9 },
+        { "path": "src/views/SearchPage.astro", "line": 42, "end_line": 78 }
+      ]
+    },
+    {
+      "id": "verify_guard",
+      "lane": "verify",
+      "col": 3,
+      "type": "security",
+      "label": "just check",
+      "sublabel": "astro check + verify-build",
+      "sources": [
+        { "path": "justfile", "line": 34, "end_line": 36 },
+        { "path": "scripts/verify-build.py", "line": 138, "end_line": 256 }
+      ]
+    },
+    {
+      "id": "publish_guard",
+      "lane": "verify",
+      "col": 4,
+      "type": "security",
+      "label": "publish.sh guards",
+      "sublabel": "clean main == origin/main",
+      "sources": [
+        { "path": "utils/publish.sh", "line": 7, "end_line": 31 }
+      ]
+    },
+    {
+      "id": "gh_pages",
+      "lane": "verify",
+      "col": 5,
+      "type": "cloud",
+      "label": "GitHub Pages",
+      "sublabel": "deploy.yml · blog.vimkim.dev",
+      "sources": [
+        { "path": ".github/workflows/deploy.yml", "line": 1, "end_line": 39 },
+        { "path": "public/CNAME", "line": 1, "end_line": 1 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "velog-to-md", "from": "velog_sync", "to": "md_posts", "label": "just migrate", "variant": "dashed" },
+    { "id": "md-to-astro", "from": "md_posts", "to": "astro_build", "label": "just build", "variant": "emphasis" },
+    { "id": "astro-to-og", "from": "astro_build", "to": "og_render", "label": "/og/*.png", "variant": "emphasis" },
+    { "id": "og-to-pagefind", "from": "og_render", "to": "pagefind_idx", "label": "index dist/", "variant": "emphasis" },
+    { "id": "pagefind-to-verify", "from": "pagefind_idx", "to": "verify_guard", "label": "audit dist/", "variant": "security", "role": "branch" },
+    { "id": "verify-to-publish", "from": "verify_guard", "to": "publish_guard", "label": "checks pass", "variant": "security" },
+    { "id": "publish-to-pages", "from": "publish_guard", "to": "gh_pages", "label": "workflow_dispatch", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Bilingual Routing",
+      "items": [
+        "Korean serves at / with prefixDefaultLocale: false; English serves at /en/",
+        "Both locales emit independent RSS feeds and hreflang sitemap entries"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Manual Deploy Guards",
+      "items": [
+        "deploy.yml runs only via workflow_dispatch (no automatic push deploy)",
+        "publish.sh blocks unless on clean main matching origin/main and checks pass"
+      ]
+    }
+  ]
+}

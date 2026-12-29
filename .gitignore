@@ -4,3 +4,7 @@ dist/
 .env*
 !.env.example
 .DS_Store
+
+assets/readme/source/*.finalize*.json
+assets/readme/source/*.delivery.json
+.archify/
