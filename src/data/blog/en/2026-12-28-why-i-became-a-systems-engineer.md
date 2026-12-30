@@ -11,7 +11,7 @@ draft: false
 
 I did not start out in computer science. In fall 2017, I was a senior Economics student at McGill University spending an entire semester on a seminar thesis (FINE 547), wrestling with 15.15 million daily stock rows across 3,194 U.S. firms on a MacBook Air running MATLAB.
 
-Today I work as a systems programmer building the CUBRID database engine. Archiving my 2017 codebase nine years later made me trace why an Economics graduate went back to sit in freshman CS classrooms, and that story started with listening to laptop fans wait on a slow script.
+Today I work as a systems programmer building the CUBRID database engine. Archiving my 2017 codebase nine years later made me trace why an Economics graduate went back to sit in undergraduate CS classrooms, and that story started with listening to laptop fans wait on a slow script.
 
 ## Waiting for the `chirp` beep on a 2017 MacBook Air
 
@@ -29,7 +29,7 @@ That line still sits inside `makeFirmsByTicker.m` and `main.m`. Only when the Ma
 
 Listening to laptop fans all semester raised an obvious question. My laptop had multiple CPU cores, and the math was mostly logarithms, sums, and skewness. Why did it take two hours?
 
-Frustration turned into curiosity. I imagined that using all CPU cores with multithreading, writing in a hardware-close language like C++, and understanding operating system scheduling and databases would change how I worked with data. After graduating in Economics, I enrolled in a second undergraduate degree in Computer Science and Engineering at Korea University solely to learn C++, DBMS internals, multithreading, and operating systems properly.
+Frustration turned into curiosity. I imagined that using all CPU cores with multithreading, writing in a hardware-close language like C++, and understanding operating system scheduling and databases would change how I worked with data. After graduating in Economics, I transferred into a Computer Science & Engineering program at a university in Korea solely to learn C++, DBMS internals, multithreading, and operating systems properly.
 
 ## From trusting library authority to questioning every implementation
 
@@ -64,4 +64,4 @@ Nine years later, while archiving the project, I ran the same scale of analysis 
 
 If I could pass one message back to the Economics senior waiting for a MacBook Air `chirp` beep in 2017, it would be this:
 
-Study DBMS. Study CS. Enroll in the CS department and work hard. You will not regret it.
+Study DBMS. Study CS. Enroll in a Computer Science & Engineering program and work hard. You will not regret it.
